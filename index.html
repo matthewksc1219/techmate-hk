@@ -30,7 +30,7 @@ async function api(k){const snap={data:null,source_status:"snapshot（官方來�
 const meta=j=>`<p><small>來源：${esc(j.source)} · ${esc(j.source_status)} · ${esc(j.generated_at)}</small></p>`;
 async function loadWeather(){const d=$('dist').value,j=await api("weather?district="+encodeURIComponent(d)),w=j.data||{};$('w').textContent=w.temperature?`${d} ${w.temperature.value}°C · 濕度 ${w.humidity?.value??"-"}%`:`${d} 天氣快照`;const wb=$('wwarn');if(w.warning){wb.textContent="⚠ "+w.warning;wb.hidden=false}else{wb.textContent="";wb.hidden=true}}
 $('dist').onchange=loadWeather;loadWeather();
-const NAVCATS=[['今日',[['today','今日要知'],['brief','晨報'],['reminders','提醒/行事曆'],['dashboard','儀表板牆'],['records','紀錄']]],['資訊',[['alerts','警報'],['kev','KEV'],['jobs','職位'],['learn','每日學習']]],['運維管理',[['assets','資產總表'],['cases','Helpdesk案例'],['monitor','監測'],['backup','備份狀態'],['security','保安中心'],['team','團隊'],['wifi','WiFi熱圖'],['virt','虛擬化計算'],['diagram','網絡圖'],['opsplus','資產/SLA/健康閉環']]],['商業',[['quote','報價'],['contracts','合約/供應商/採購'],['reports','報告中心']]],['工具/設定',[['tools','工具箱'],['ai','AI/BYOK示範'],['plan','部署/同步說明'],['offline','離線/PWA'],['settings','個人化設定']]]];
+const NAVCATS=[['今日',[['today','今日要知'],['brief','晨報'],['reminders','提醒/行事曆'],['dashboard','儀表板牆'],['records','紀錄']]],['資訊',[['alerts','警報'],['kev','KEV'],['jobs','職位'],['learn','每日學習'],['news','IT新聞/AI'],['gov','政府招標/政策']]],['運維管理',[['assets','資產總表'],['cases','Helpdesk案例'],['monitor','監測'],['backup','備份狀態'],['security','保安中心'],['team','團隊'],['wifi','WiFi熱圖'],['virt','虛擬化計算'],['diagram','網絡圖'],['opsplus','資產/SLA/健康閉環'],['emergency','緊急/排查嚮導'],['opsreg','事件/項目/值班/變更']]],['進修',[['cpd','CPD/學習路線'],['exams','專業考試']]],['商業',[['quote','報價'],['contracts','合約/供應商/採購'],['reports','報告中心']]],['工具/設定',[['tools','工具箱'],['ai','AI/BYOK示範'],['plan','部署/同步說明'],['offline','離線/PWA'],['settings','個人化設定'],['directory','工具/軟件目錄'],['calc','RAID/UPS/EOL/CVE']]]];
 const TABS=NAVCATS.flatMap(c=>c[1]);
 $('nav').innerHTML=NAVCATS.map(c=>`<div class=navcat><b>${c[0]}</b>${c[1].map(t=>`<button data-tab="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join('')}</div>`).join('');
 async function show(k){if(window._dashTimer){clearInterval(window._dashTimer);window._dashTimer=null}document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==k));
@@ -39,7 +39,7 @@ async function show(k){if(window._dashTimer){clearInterval(window._dashTimer);wi
   if(k=='kev')h+=(j.data||[]).map(x=>`<div class=card><b>${esc(x.cveID)}</b> ${esc(x.vendorProject)} ${esc(x.product)}<p>${esc(x.vulnerabilityName)} · 加入 ${esc(x.dateAdded)} · 到期 ${esc(x.dueDate)}</p></div>`).join('')||'<div class=card>暫無</div>';
   if(k=='jobs'){const d=j.data||{};h+=`<div class=card>政府職位 ${d.total??"-"}，IT 相關 ${d.it_count??"-"}（申請只去官方 G.F.340）</div>`+(d.items||[]).map(x=>`<div class=card><b>${esc(x.title)}</b><p>${esc(x.dept)} 截止 ${esc(x.closing)}</p><a href="${esc(x.link)}" target=_blank rel=noopener>官方詳情</a></div>`).join('')}
   $('app').innerHTML=h;return}
- if(k=='security')return security(); if(k=='dashboard')return dashboard(); if(k=='offline')return offline(); if(k=='ai')return aiPage(); if(k=='plan')return planPage(); if(k=='reminders')return reminders(); if(k=='reports')return reports(); if(k=='contracts')return contracts(); if(k=='wifi')return wifi(); if(k=='virt')return virt(); if(k=='diagram')return diagram(); if(k=='settings')return settings(); if(k=='quote')return quote(); if(k=='tools')return tools(); if(k=='opsplus')return opsPlus();if(k=='assets')return assets(); if(k=='cases')return cases(); if(k=='learn')return learn(); if(k=='monitor')return monitor(); if(k=='backup')return backup(); if(k=='team')return team();
+ if(k=='news')return newsPage();if(k=='gov')return govPage();if(k=='cpd')return cpdPage();if(k=='exams')return examsPage();if(k=='emergency')return emergencyPage();if(k=='opsreg')return opsReg();if(k=='directory')return directoryPage();if(k=='calc')return calcPage();if(k=='security')return security(); if(k=='dashboard')return dashboard(); if(k=='offline')return offline(); if(k=='ai')return aiPage(); if(k=='plan')return planPage(); if(k=='reminders')return reminders(); if(k=='reports')return reports(); if(k=='contracts')return contracts(); if(k=='wifi')return wifi(); if(k=='virt')return virt(); if(k=='diagram')return diagram(); if(k=='settings')return settings(); if(k=='quote')return quote(); if(k=='tools')return tools(); if(k=='opsplus')return opsPlus();if(k=='assets')return assets(); if(k=='cases')return cases(); if(k=='learn')return learn(); if(k=='monitor')return monitor(); if(k=='backup')return backup(); if(k=='team')return team();
  if(k=='today'){$('app').innerHTML=`<div class=card><h2>今日三件事</h2><p>1 睇警報 2 跟進紀錄 3 每日學習</p><button onclick="show('learn')">今日學習卡</button></div>`;return}
  if(k=='brief'){$('app').innerHTML=`<div class=card><h2>晨報</h2><p id=b>今日晨報：警報、KEV、職位、資產到期、每日學習摘要。</p><button onclick="speak('b')">粵語朗讀</button></div>`;return}
  if(k=='records'){let r=store('tm',[]);$('app').innerHTML=`<div class=card><h2>基本紀錄</h2><input id=t placeholder="新增紀錄"><button onclick="addRec()">新增</button><button onclick="exportLocal()">匯出本機資料 JSON</button><span id=syncmsg></span>${r.map((x,i)=>`<p>${esc(x)} <button onclick="delRec(${i})">完成/刪除</button></p>`).join('')}</div>`}
@@ -240,7 +240,7 @@ function settings(){let p=prefs();$('app').innerHTML=`<div class=card><h2>個人
 <button onclick="savePrefs()">儲存並即時套用</button><button onclick="save('tm_prefs',{simple:false,font:16,theme:'light',role:'IT支援',name:''});applyPrefs();settings()">重設個人化（唔刪紀錄）</button>
 <p><small>設定存本機，重新整理保持。簡易模式只改顯示，唔刪功能。</small></p></div>`}
 function savePrefs(){save('tm_prefs',{name:$('pn').value,role:$('pr').value,simple:$('ps').checked,font:+$('pf2').value,theme:$('pt').value});applyPrefs();settings();alert('已儲存')}
-const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝','offline'],['ai byok key','ai'],['部署 同步 github pages 說明','plan']];
+const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝','offline'],['ai byok key','ai'],['部署 同步 github pages 說明','plan'],['新聞 ai','news'],['招標 政策 資助','gov'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc']];
 function globalSearch(){let q=$('gs').value.trim().toLowerCase();if(!q){$('gr').innerHTML='';return}
  let hits=COMMANDS.filter(c=>c[0].includes(q)).map(c=>`<button onclick="show('${c[1]}')">${esc(c[0])}</button>`);
  hits=hits.concat(CASES.map((c,i)=>({c,i})).filter(({c})=>c.join(' ').toLowerCase().includes(q)).slice(0,5).map(({c})=>`<button onclick="show('cases')">案例：${esc(c[0])} ${esc(c[1])}</button>`));
@@ -579,6 +579,57 @@ function runbookHtml(mon,bak){let steps=[];(mon||[]).filter(m=>+m.cpu>=90).forEa
 if(!steps.length)return '<p>🟢 暫無異常，唔使 runbook。匯入監測/備份後自動生成。</p>';
 let done=store('tm_runbook_done',{});return steps.map(st=>`<p><label><input type=checkbox ${done[st]?'checked':''} onchange="runbookTick(this)" data-step="${esc(st)}"> ${esc(st)}</label></p>`).join('')}
 function runbookTick(cb){let d=store('tm_runbook_done',{});d[cb.dataset.step]=cb.checked;save('tm_runbook_done',d)}
+
+/* 補齊原型可靜態功能 */
+const L=(u,t)=>`<a href="${u}" target=_blank rel=noopener>${t}</a>`;
+async function newsPage(){$('app').innerHTML=`<div class=card><h2>IT 新聞 / AI 新知</h2><p>官方/社群來源即時抓取，失敗如實標示；廠商宣傳唔當事實。</p><p>${L('https://dotai.hk/blog','DotAI（香港 AI 實用文章）')} · ${L('https://www.hkcert.org','HKCERT')} · ${L('https://data.gov.hk','DATA.GOV.HK')}</p><div id=news>載入 Hacker News / dev.to…</div></div>`;
+ let out=[];try{let r=await fetch('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=15');let j=await r.json();out.push('<h3>Hacker News 熱門</h3>'+j.hits.map(h=>`<p>${L(h.url||('https://news.ycombinator.com/item?id='+h.objectID),esc(h.title))} <small>${h.points} 分</small></p>`).join(''))}catch(e){out.push('<p>⚠ Hacker News 連唔到（CORS/網絡），用上面連結。</p>')}
+ try{let r=await fetch('https://dev.to/api/articles?per_page=10&tag=ai');let j=await r.json();out.push('<h3>dev.to AI</h3>'+j.map(a=>`<p>${L(a.url,esc(a.title))}</p>`).join(''))}catch(e){out.push('<p>⚠ dev.to 連唔到。</p>')}
+ if($('news'))$('news').innerHTML=out.join('')}
+function govPage(){$('app').innerHTML=`<div class=card><h2>政府招標 / 政策 / 資助</h2><p>官方深連結，唔刮取扮即時；投標去官方渠道。</p>
+ ${[['https://www.digitalpolicy.gov.hk','數字政策辦公室（招標/指引）'],['https://data.gov.hk/tc-data/dataset','DATA.GOV.HK 數據集'],['https://www.itf.gov.hk','創新及科技基金 ITF'],['https://www.cyberport.hk','數碼港'],['https://www.hkstp.org','香港科技園'],['https://www.pcpd.org.hk','私隱專員公署 PCPD'],['https://www.ofca.gov.hk','通訊辦 OFCA'],['https://www.labour.gov.hk','勞工處 iES 職位']].map(x=>`<p>${L(x[0],x[1])}</p>`).join('')}
+ <p>求職搜尋（預填連結，唔刮取）：${L('https://hk.jobsdb.com','JobsDB')} · ${L('https://www.ctgoodjobs.hk','CTgoodjobs')} · ${L('https://hk.indeed.com','Indeed HK')}</p></div>`}
+const ROADMAPS={雲端:['基礎網絡/ Linux','AZ-900/AWS CCP','AZ-104/架構','IaC Terraform','FinOps'],網絡保安:['CCST/Security+','防火牆/VPN','SIEM/事件應變','CISSP/CISM'],數據AI:['SQL/Python','統計/ML 基礎','AI-901/DP-900','MLOps/治理'],DevOps:['Linux/Git','Docker','Kubernetes CKA','CI/CD','可觀測性'],網絡:['CCNA','交換/路由進階','無線設計','CCNP'],系統分析:['需求分析','SQL/API 設計','架構/整合','TOGAF'],項目管理:['PMP 基礎','敏捷/Scrum','風險/採購','ITIL']};
+function cpdPage(){let done=store('tm_cpd',{}),certs=store('tm_certs',[]);
+ $('app').innerHTML=`<div class=card><h2>CPD / 學習路線</h2><p>HKQF/CEF 課程去官方查；呢度只係本機進度，唔保證合格/加薪。</p>
+ ${Object.entries(ROADMAPS).map(([k,v])=>`<h3>${k}</h3>`+v.map((x,i)=>`<p><label><input type=checkbox ${done[k+i]?'checked':''} onchange="cpdTick('${k}',${i},this.checked)"> ${x}</label></p>`).join('')).join('')}
+ <h3>證書到期</h3><input id=cn placeholder="證書名"><input id=ce type=date><button onclick="addCert()">新增</button>
+ ${certs.map((c,i)=>`<p>${esc(c.name)} 到期 ${esc(c.expiry)} <button onclick="delCert(${i})">刪除</button></p>`).join('')}</div>`}
+function cpdTick(k,i,v){let d=store('tm_cpd',{});d[k+i]=v;save('tm_cpd',d)}
+function addCert(){let c=store('tm_certs',[]);c.push({name:$('cn').value,expiry:$('ce').value});save('tm_certs',c);cpdPage()}
+function delCert(i){let c=store('tm_certs',[]);c.splice(i,1);save('tm_certs',c);cpdPage()}
+function examsPage(){let plan=store('tm_examplan',null);
+ $('app').innerHTML=`<div class=card><h2>專業考試</h2><p>官方大綱+原創練習，永不使用 braindump/洩露試題。費用去官方查，唔寫死。</p>
+ ${[['https://learn.microsoft.com/credentials','Microsoft Learn 認證（AZ-900/SC-900/MS-900/AI-901→Associate→Expert）'],['https://www.netacad.com','Cisco NetAcad（CCST→CCNA→CCNP）'],['https://aws.amazon.com/certification','AWS 認證'],['https://cloud.google.com/learn/certification','Google Cloud 認證'],['https://www.isc2.org','ISC2（CC/CISSP）'],['https://www.isaca.org','ISACA（CISA/CISM）'],['https://www.comptia.org','CompTIA Security+'],['https://www.pmi.org','PMI PMP'],['https://home.pearsonvue.com','Pearson VUE 考試中心/遙距監考']].map(x=>`<p>${L(x[0],x[1])}</p>`).join('')}
+ <h3>備考倒數</h3><input id=en placeholder="考試名"><input id=ed type=date><button onclick="saveExam()">儲存</button>
+ ${plan?`<p>${esc(plan.name)}：仲有 ${Math.ceil((new Date(plan.date)-Date.now())/864e5)} 日。每日溫習+模擬測驗，弱項入錯題本。</p>`:''}
+ <h3>原創練習</h3><p>邊樣最重要？改動生產系統前：A 直接改 B 備份+回滾計劃 C 唔通知用戶</p><button onclick="alert('答案 B：先備份、留回滾、通知用戶')">睇答案</button></div>`}
+function saveExam(){save('tm_examplan',{name:$('en').value,date:$('ed').value});examsPage()}
+const WIZ={斷網:['查電源/ISP 狀態燈','ping gateway 同 DNS 分層定位','換後備線路','公告用戶同預計時間'],勒索軟件:['即刻斷網隔離，唔好熄機毀證據','唔好俾贖金','通報管理層、警方、HKCERT','用離線備份還原並驗證'],電郵故障:['查 MX/SPF/DKIM/DMARC','睇隔離區同退信代碼','查黑名單','公告替代聯絡方法'],伺服器停頓:['查電源/遠端管理','睇磁碟空間同服務狀態','重啟單一服務而非全機','記錄時間線同影響'],慢機:['查工作管理員最高程序','查磁碟健康','清啟動項','掃描惡意軟件']};
+function emergencyPage(){let done=store('tm_wiz',{});$('app').innerHTML=`<div class=card><h2>🚨 緊急 / 排查嚮導</h2><p>一步一步嚟，唔使急。先保人同資料，再修復。</p>
+ ${Object.entries(WIZ).map(([k,v])=>`<h3>${k}</h3>`+v.map((x,i)=>`<p><label><input type=checkbox ${done[k+i]?'checked':''} onchange="wizTick('${k}',${i},this.checked)"> ${i+1}. ${x}</label></p>`).join('')).join('')}
+ <p>通知範本：【IT 通知】系統現正處理中，影響範圍：__，預計恢復：__，下次更新：__。</p></div>`}
+function wizTick(k,i,v){let d=store('tm_wiz',{});d[k+i]=v;save('tm_wiz',d)}
+function opsReg(){let regs=store('tm_opsreg',[]);$('app').innerHTML=`<div class=card><h2>事件 / 項目 / 值班 / 變更登記</h2>
+ <select id=ok><option>事件</option><option>項目</option><option>值班交更</option><option>變更（要回滾計劃）</option><option>問題管理</option><option>知識文章</option></select>
+ <input id=ot placeholder="標題"><input id=oo placeholder="負責人"><input id=od type=date><button onclick="addOps()">新增</button>
+ ${regs.map((r,i)=>`<p>[${esc(r.kind)}] ${esc(r.title)} · ${esc(r.owner)} · ${esc(r.date)} ${r.done?'✓':`<button onclick="doneOps(${i})">完成</button>`} <button onclick="delOps(${i})">刪除</button></p>`).join('')||'<p>暫無登記</p>'}</div>`}
+function addOps(){if(!$('ot').value.trim())return alert('請填標題');let r=store('tm_opsreg',[]);r.unshift({kind:$('ok').value,title:$('ot').value,owner:$('oo').value,date:$('od').value,done:false});save('tm_opsreg',r);opsReg()}
+function doneOps(i){let r=store('tm_opsreg',[]);r[i].done=true;save('tm_opsreg',r);opsReg()}
+function delOps(i){let r=store('tm_opsreg',[]);r.splice(i,1);save('tm_opsreg',r);opsReg()}
+function directoryPage(){const items=[['https://gchq.github.io/CyberChef','CyberChef（本機運算）'],['https://devdocs.io','DevDocs'],['https://regex101.com','regex101'],['https://crontab.guru','crontab.guru'],['https://www.ssllabs.com/ssltest','SSL Labs'],['https://mxtoolbox.com','MXToolbox'],['https://haveibeenpwned.com','Have I Been Pwned'],['https://www.microsoft.com/software-download','Microsoft 官方下載'],['https://rufus.ie','Rufus'],['https://www.ventoy.net','Ventoy'],['https://keepassxc.org','KeePassXC'],['https://bitwarden.com','Bitwarden'],['https://code.visualstudio.com','VS Code'],['https://git-scm.com','Git'],['https://www.proxmox.com','Proxmox VE'],['https://netbox.dev','NetBox（IPAM 參考）'],['https://snipeitapp.com','Snipe-IT（資產概念，AGPL 連結）'],['https://glpi-project.org','GLPI（GPL 連結）']];
+ $('app').innerHTML=`<div class=card><h2>工具 / 軟件目錄</h2><p>只連官方站，留意授權；唔好上傳敏感資料去第三方。</p>${items.map(x=>`<p>${L(x[0],x[1])}</p>`).join('')}</div>`}
+function calcPage(){$('app').innerHTML=`<div class=card><h2>RAID / UPS / EOL / CVE</h2>
+ <p>RAID：<input id=rn type=number value=4 style="width:60px"> 隻 x <input id=rs type=number value=4 style="width:60px"> TB
+ <select id=rl><option>0</option><option>1</option><option selected>5</option><option>6</option><option>10</option></select><button onclick="raidCalc()">計算可用容量</button></p>
+ <p>UPS：負載 <input id=uw type=number value=500 style="width:80px"> W，電池 <input id=uvah type=number value=1000 style="width:80px"> VA，效率 0.85<button onclick="upsCalc()">估算後備時間</button></p>
+ <p>EOL 查詢（endoflife.date）：<input id=eolp value="windows" placeholder="產品 slug 如 ubuntu"><button onclick="eolLookup()">查</button></p>
+ <p>CVE 查詢（OSV.dev）：<input id=cveq value="CVE-2024-3094"><button onclick="cveLookup()">查</button></p>
+ <pre id=calcOut style="white-space:pre-wrap"></pre></div>`}
+function raidCalc(){let n=+$('rn').value,s=+$('rs').value,l=$('rl').value;let usable=l=='0'?n*s:l=='1'?s:l=='5'?(n-1)*s:l=='6'?(n-2)*s:n/2*s;$('calcOut').textContent=`RAID ${l} 可用約 ${usable} TB（未計格式化/熱備）`}
+function upsCalc(){let w=+$('uw').value,va=+$('uvah').value;$('calcOut').textContent=`粗略後備約 ${Math.round(va*0.85/w*60)} 分鐘（估算，實測為準）`}
+async function eolLookup(){try{let r=await fetch('https://endoflife.date/api/'+encodeURIComponent($('eolp').value.trim())+'.json');let j=await r.json();$('calcOut').textContent=j.slice(0,6).map(x=>`${x.cycle} EOL ${x.eol} 最新 ${x.latest}`).join('\n')}catch(e){$('calcOut').textContent='查唔到，核對產品 slug 或去 endoflife.date'}}
+async function cveLookup(){try{let r=await fetch('https://api.osv.dev/v1/vulns/'+encodeURIComponent($('cveq').value.trim()));let j=await r.json();$('calcOut').textContent=(j.summary||j.id||'無資料')+'\n'+(j.details||'').slice(0,600)}catch(e){$('calcOut').textContent='查唔到，去 NVD/OSV 官方查'}}
 
 function snoozeBk(){localStorage.tm_bk_snooze=Date.now()+864e5;$('bkbar').style.display='none'}
 (function(){try{let m=syncMeta(),stale=!m.lastExport||(Date.now()-m.lastExport)>7*864e5,snoozed=+(localStorage.tm_bk_snooze||0)>Date.now();if(stale&&!snoozed)$('bkbar').style.display='flex'}catch(e){}})();
