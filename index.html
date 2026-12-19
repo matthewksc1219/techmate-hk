@@ -40,13 +40,92 @@ async function show(k){if(window._dashTimer){clearInterval(window._dashTimer);wi
   if(k=='jobs'){const d=j.data||{};h+=`<div class=card>政府職位 ${d.total??"-"}，IT 相關 ${d.it_count??"-"}（申請只去官方 G.F.340）</div>`+(d.items||[]).map(x=>`<div class=card><b>${esc(x.title)}</b><p>${esc(x.dept)} 截止 ${esc(x.closing)}</p><a href="${esc(x.link)}" target=_blank rel=noopener>官方詳情</a></div>`).join('')}
   $('app').innerHTML=h;return}
  if(k=='labels')return labelsPage();if(k=='photos')return photosPage();if(k=='rack')return rackPage();if(k=='ipnet')return ipnetPage();if(k=='mdm')return mdmPage();if(k=='linux')return linuxPage();if(k=='cloudmgmt')return cloudPage();if(k=='budget')return budgetPage();if(k=='news')return newsPage();if(k=='gov')return govPage();if(k=='cpd')return cpdPage();if(k=='exams')return examsPage();if(k=='emergency')return emergencyPage();if(k=='opsreg')return opsReg();if(k=='directory')return directoryPage();if(k=='calc')return calcPage();if(k=='security')return security(); if(k=='dashboard')return dashboard(); if(k=='offline')return offline(); if(k=='ai')return aiPage(); if(k=='plan')return planPage(); if(k=='reminders')return reminders(); if(k=='reports')return reports(); if(k=='contracts')return contracts(); if(k=='wifi')return wifi(); if(k=='virt')return virt(); if(k=='diagram')return diagram(); if(k=='settings')return settings(); if(k=='quote')return quote(); if(k=='tools')return tools(); if(k=='opsplus')return opsPlus();if(k=='assets')return assets(); if(k=='cases')return cases(); if(k=='learn')return learn(); if(k=='monitor')return monitor(); if(k=='backup')return backup(); if(k=='team')return team();
- if(k=='today'){$('app').innerHTML=`<div class=card><h2>今日三件事</h2><p>1 睇警報 2 跟進紀錄 3 每日學習</p><button onclick="show('learn')">今日學習卡</button></div>`;return}
- if(k=='brief'){$('app').innerHTML=`<div class=card><h2>晨報</h2><p id=b>今日晨報：警報、KEV、職位、資產到期、每日學習摘要。</p><button onclick="speak('b')">粵語朗讀</button></div>`;return}
+ if(k=='today')return todayPage();
+ if(k=='brief')return briefPage();
  if(k=='records'){let r=store('tm',[]);$('app').innerHTML=`<div class=card><h2>基本紀錄</h2><input id=t placeholder="新增紀錄"><button onclick="addRec()">新增</button><button onclick="exportLocal()">匯出本機資料 JSON</button><span id=syncmsg></span>${r.map((x,i)=>`<p>${esc(x)} <button onclick="delRec(${i})">完成/刪除</button></p>`).join('')}</div>`}
 }
 function addRec(){let r=store('tm',[]),v=$('t').value.trim();if(v)r.push(v);save('tm',r);show('records')}
 function delRec(i){let r=store('tm',[]);r.splice(i,1);save('tm',r);show('records')}
-function speak(id){let v=speechSynthesis.getVoices().find(v=>/yue|zh-HK/i.test(v.lang));if(!v){alert('未偵測到粵語聲，唔用普通話扮');return}let u=new SpeechSynthesisUtterance($(id).textContent);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
+
+/* 語音朗讀（廣東話）：只用 yue/zh-HK 聲，冇就老實講，唔用普通話扮 */
+function ttsPrefs(){return store('tm_tts',{voiceURI:'',rate:1,pitch:1})}
+function cantoneseVoices(){if(!('speechSynthesis' in window))return[];return speechSynthesis.getVoices().filter(v=>/^(yue|zh[-_]HK)/i.test(v.lang)||/cantonese|粵語|廣東話|香港/i.test(v.name))}
+function pickVoice(){let vs=cantoneseVoices(),saved=ttsPrefs().voiceURI;return vs.find(v=>v.voiceURI==saved)||vs[0]||null}
+function voiceStatusText(){if(!('speechSynthesis' in window))return'呢個瀏覽器唔支援語音朗讀。';let vs=cantoneseVoices();if(!vs.length)return'未偵測到廣東話聲（唔會用普通話扮）。iPad/iPhone：設定 → 輔助使用 → 語音內容 → 聲音 → 中文（香港），下載後返嚟再試。';let v=pickVoice();return'廣東話聲：'+v.name+'（'+v.lang+'）'+(vs.length>1?'，共 '+vs.length+' 把可喺個人化設定揀':'')}
+function refreshVoiceStatus(){document.querySelectorAll('.voicestat').forEach(e=>e.textContent=voiceStatusText())}
+if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=refreshVoiceStatus}
+function ensureVoices(){return new Promise(res=>{if(!('speechSynthesis' in window)||cantoneseVoices().length)return res();let n=0;let t=setInterval(()=>{speechSynthesis.getVoices();if(cantoneseVoices().length||++n>10){clearInterval(t);res()}},150)})}
+async function speakText(text){text=String(text||'').replace(/\s+/g,' ').trim();if(!text)return;
+ if(!('speechSynthesis' in window)){alert('呢個瀏覽器唔支援語音朗讀');return}
+ await ensureVoices();refreshVoiceStatus();let v=pickVoice();
+ if(!v){alert(voiceStatusText());return}
+ speechSynthesis.cancel();let tp=ttsPrefs();
+ let chunks=text.match(/[^。！？；.!?;]+[。！？；.!?;]?/g)||[text];
+ chunks=chunks.flatMap(c=>c.length>120?c.match(/.{1,120}/g):[c]);
+ chunks.forEach((c,i)=>{let u=new SpeechSynthesisUtterance(c);u.voice=v;u.lang=v.lang;u.rate=Math.min(1.5,Math.max(.6,+tp.rate||1));u.pitch=Math.min(1.5,Math.max(.5,+tp.pitch||1));
+  u.onend=()=>{if(i==chunks.length-1)document.querySelectorAll('.speechstat').forEach(e=>e.textContent='朗讀完成')};
+  u.onerror=e=>{if(e.error!='interrupted'&&e.error!='canceled')document.querySelectorAll('.speechstat').forEach(el=>el.textContent='朗讀出錯：'+e.error)};
+  speechSynthesis.speak(u)});
+ document.querySelectorAll('.speechstat').forEach(e=>e.textContent='朗讀中…（'+v.name+'）')}
+function speak(id){let el=$(id);if(el)speakText(el.textContent)}
+function speechCtl(a){if(!('speechSynthesis' in window))return;if(a=='pause')speechSynthesis.pause();if(a=='resume')speechSynthesis.resume();if(a=='stop')speechSynthesis.cancel();
+ document.querySelectorAll('.speechstat').forEach(e=>e.textContent=a=='pause'?'已暫停':a=='resume'?'繼續朗讀中…':'已停止')}
+function speechButtons(id){return `<button onclick="speak('${id}')">🔊 廣東話朗讀</button><button onclick="speechCtl('pause')">暫停</button><button onclick="speechCtl('resume')">繼續</button><button onclick="speechCtl('stop')">停止</button> <span class=speechstat role=status></span><p><small class=voicestat>${esc(voiceStatusText())}</small></p>`}
+/* 個人化首頁：角色捷徑 + 常用功能 + 卡片開關 + 密度（本機） */
+const ROLE_SHORTCUTS={'IT支援':['cases','assets','reminders','learn','tools','records'],'網絡':['monitor','wifi','ipnet','diagram','alerts','cases'],'保安':['security','alerts','kev','emergency','backup','learn'],'系統':['monitor','backup','virt','assets','security','records'],'開發':['tools','news','learn','records','diagram','directory'],'IT經理':['dashboard','reports','budget','contracts','team','security'],'新手':['emergency','cases','learn','brief','records','tools']};
+const HOME_CARDS=[['security','保安狀態'],['reminders','提醒'],['assets','資產到期'],['backup','備份'],['team','團隊任務'],['sla','SLA 工單'],['learn','每日學習'],['records','紀錄']];
+function homeCfg(){let c=store('tm_home',{density:'focus',shortcuts:null,cards:{}});if(!c.cards)c.cards={};return c}
+function tabLabel(k){let t=TABS.find(x=>x[0]==k);return t?t[1]:k}
+function hkHour(){return +new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hong_Kong',hour:'numeric',hour12:false}).format(new Date())}
+function homeCardHtml(k,a){let sla=store('tm_sla',[]),openSla=sla.filter(x=>!x.done),overSla=openSla.filter(x=>typeof SLA!=='undefined'&&SLA[x.pri]&&(Date.now()-x.start)/60000>SLA[x.pri][1]).length;
+ let rec=store('tm',[]);
+ const M={security:['保安狀態',a.sec.score===null?'未有數據':a.sec.score+'/100',a.sec.level,'security'],
+ reminders:['提醒','逾期 '+a.remindersOverdue,'今日到期 '+a.remindersToday+' 項','reminders'],
+ assets:['資產到期','90日內 '+a.assetsSoon,'已到期 '+a.assetsExpired+' · 共 '+a.assets+' 項','assets'],
+ backup:['備份',a.backupTotal?a.backupOk+'/'+a.backupTotal+' 成功':'未有數據','失敗 '+a.backupFail+' 筆（匯入快照）','backup'],
+ team:['團隊任務','未完成 '+a.teamOpen,'逾期 '+a.teamOverdue+' 項','team'],
+ sla:['SLA 工單','進行中 '+openSla.length,'已超 SLA '+overSla+' 張','cases'],
+ learn:['每日學習','今日一張卡','主題可選 · 可廣東話朗讀','learn'],
+ records:['紀錄',rec.length+' 項','本機儲存','records']};
+ let m=M[k];if(!m)return'';
+ return `<div class=tile><span>${esc(m[0])}</span><b style="font-size:26px">${esc(m[1])}</b><span>${esc(m[2])}</span><br><button onclick="show('${m[3]}')">查看</button></div>`}
+function todayPage(){let p=prefs(),cfg=homeCfg(),a=dashAgg();
+ let h=hkHour(),greet=h<6?'夜深喇':h<12?'早晨':h<18?'午安':'晚安';
+ let urgent=a.patchesHigh+a.remindersOverdue+a.teamOverdue+a.backupFail+a.assetsExpired+a.contractsExpired;
+ let shortcuts=(cfg.shortcuts&&cfg.shortcuts.length?cfg.shortcuts:(ROLE_SHORTCUTS[p.role]||ROLE_SHORTCUTS['IT支援'])).slice(0,8);
+ let enabled=HOME_CARDS.filter(([k])=>cfg.cards[k]!==false).map(([k])=>k);
+ let shown=cfg.density=='three'?[]:cfg.density=='all'?enabled:enabled.slice(0,4);
+ let summary=`${greet}${p.name?'，'+p.name:''}。今日${urgent?'有 '+urgent+' 項優先跟進':'本機數據未見優先跟進項'}。提醒逾期 ${a.remindersOverdue} 項，今日到期 ${a.remindersToday} 項。資產九十日內到期 ${a.assetsSoon} 項。備份失敗 ${a.backupFail} 筆。`;
+ $('app').innerHTML=`<div class=card><h2>${esc(greet)}${p.name?'，'+esc(p.name):''} 👋</h2>
+ <p id=homeSummary style="font-size:18px"><b>今日結論：${urgent?'有 '+urgent+' 項優先跟進':'暫時未見優先跟進項'}</b>（${esc(p.role)} · 本機數據，唔係即時監測）</p>
+ <p>${esc(summary)}</p>${speechButtons('homeSummary')}
+ <p><b>常用捷徑</b> ${cfg.shortcuts?'（你揀嘅）':'（跟「'+esc(p.role)+'」角色預設）'}</p>
+ <p>${shortcuts.map(k=>`<button onclick="show('${k}')">${esc(tabLabel(k))}</button>`).join('')}</p>
+ <p>首頁密度：${[['three','三件事'],['focus','精簡重點'],['all','全部卡片']].map(([v,l])=>`<button class="${cfg.density==v?'active':''}" onclick="setDensity('${v}')">${l}</button>`).join('')} <small>而家顯示 ${shown.length} 張卡，選擇會記住</small></p>
+ ${cfg.density=='three'?`<ol style="font-size:18px;line-height:1.8"><li><button onclick="show('alerts')">睇保安警報</button></li><li><button onclick="show('reminders')">跟進到期提醒（逾期 ${a.remindersOverdue}）</button></li><li><button onclick="show('learn')">每日學習一張卡</button></li></ol>`:''}
+ ${shown.length?`<div class=tiles>${shown.map(k=>homeCardHtml(k,a)).join('')}</div>`:''}
+ <details><summary>✏️ 自訂首頁（常用功能 / 卡片）</summary>
+ <p><b>常用捷徑（最多顯示 8 個）</b><br>${TABS.map(([k,l])=>`<label style="display:inline-block;margin:2px 8px 2px 0"><input type=checkbox class=homeSc value="${k}" ${shortcuts.includes(k)?'checked':''}> ${esc(l)}</label>`).join('')}</p>
+ <p><b>首頁卡片</b><br>${HOME_CARDS.map(([k,l])=>`<label style="display:inline-block;margin:2px 8px 2px 0"><input type=checkbox class=homeCard value="${k}" ${cfg.cards[k]!==false?'checked':''}> ${esc(l)}</label>`).join('')}</p>
+ <button onclick="saveHome()">儲存首頁設定</button><button onclick="resetHome()">回復角色預設</button>
+ <p><small>設定存本機（tm_home），唔刪任何紀錄；角色同稱呼喺「個人化設定」改。</small></p></details></div>`;
+ refreshVoiceStatus()}
+function setDensity(v){let c=homeCfg();c.density=v;save('tm_home',c);todayPage()}
+function saveHome(){let sc=[...document.querySelectorAll('.homeSc:checked')].map(x=>x.value).slice(0,8);
+ if(!sc.length)return alert('最少揀一個常用功能');
+ let cards={};document.querySelectorAll('.homeCard').forEach(x=>cards[x.value]=x.checked);
+ let c=homeCfg();c.shortcuts=sc;c.cards=cards;save('tm_home',c);todayPage();alert('首頁已更新')}
+function resetHome(){save('tm_home',{density:'focus',shortcuts:null,cards:{}});todayPage()}
+/* 晨報：本機彙總 + 廣東話朗讀（唔扮即時新聞） */
+function briefPage(){let p=prefs(),a=dashAgg(),rem=store('tm_reminders',[]),today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Hong_Kong'});
+ let due=rem.filter(x=>!x.done&&x.date<=today).slice(0,3);
+ let txt=`TechMate 晨報，${today}。${p.name?p.name+'，':''}保安狀態${a.sec.score===null?'未有足夠本機數據':a.sec.score+'分，'+a.sec.level}。未修補 ${a.patchesOpen} 項，其中高嚴重 ${a.patchesHigh} 項。提醒逾期 ${a.remindersOverdue} 項，今日到期 ${a.remindersToday} 項${due.length?'，包括：'+due.map(x=>x.title).join('、'):''}。資產九十日內到期 ${a.assetsSoon} 項，已到期 ${a.assetsExpired} 項。備份${a.backupTotal?'成功 '+a.backupOk+'/'+a.backupTotal+'，失敗 '+a.backupFail+' 筆':'未有匯入紀錄'}。團隊任務未完成 ${a.teamOpen} 項，逾期 ${a.teamOverdue} 項。警報、KEV、職位同每日學習請撳下面分頁睇最新內容。`;
+ $('app').innerHTML=`<div class=card><h2>晨報</h2><p id=b style="font-size:18px;line-height:1.7">${esc(txt)}</p>
+ ${speechButtons('b')}
+ <p><button onclick="show('alerts')">保安警報</button><button onclick="show('kev')">KEV</button><button onclick="show('jobs')">職位</button><button onclick="show('learn')">每日學習</button><button onclick="show('today')">返首頁</button></p>
+ <p><small>晨報由本機紀錄彙總，唔係即時監測；天氣睇頁頂地區天氣。</small></p></div>`;
+ refreshVoiceStatus()}
+
 /* 資產總表 */
 const ACAT=['硬件','系統','軟件授權','合約/SLA','域名/證書','雲端服務','流動裝置','備件','機櫃','供應商'];
 function assets(){let a=store('tm_assets',null);if(!a){a=[{id:'TM-DEMO-001',cat:'硬件',name:'示範手提電腦',loc:'示範辦公室',owner:'示範用戶',status:'使用中',expiry:''}];save('tm_assets',a)}
@@ -217,7 +296,21 @@ function tools(){$('app').innerHTML=`<div class=card><h2>IT 工具箱（本機�
  單位：<input id=uv type=number value="1024" style="width:80px"><select id=uu><option>MB</option><option>GB</option><option>Mbps</option></select><button onclick="tUnit()">換算</button></p>
  <p>Regex：<input id=rx value="\\d+" style="width:120px"><button onclick="tRegex()">測試輸入文字</button>
  Cron：<input id=cr value="0 9 * * 1" style="width:120px"><button onclick="tCron()">解讀</button></p>
- <pre id=to style="white-space:pre-wrap"></pre></div>`}
+ <pre id=to style="white-space:pre-wrap"></pre>
+ <details><summary><b>進階工具（借 it-tools 概念，原創實現，本機運算）</b></summary>
+ <p><button onclick="tToken()">隨機 Token（32 bytes）</button><button onclick="tUlid()">ULID</button>
+ Hash <select id=ha><option>SHA-1</option><option selected>SHA-256</option><option>SHA-384</option><option>SHA-512</option></select><button onclick="tHash2()">計算 Hash</button>
+ <button onclick="tBcrypt()">bcrypt 提示/格式檢查</button></p>
+ <p><button onclick="tJsonYaml()">JSON → YAML（簡易）</button><button onclick="tYamlJson()">YAML → JSON（簡易）</button><button onclick="tJsonToml()">JSON → TOML（簡易）</button>
+ <button onclick="tDocker()">docker run → Compose</button></p>
+ <p>MAC：<input id=mac value="00:1B:44:11:3A:B7" style="width:150px"><button onclick="tMac()">廠商查詢（離線常見 OUI）</button><button onclick="tMacGen()">隨機 MAC</button>
+ <button onclick="tUla()">IPv6 ULA 產生</button></p>
+ <p>WiFi SSID <input id=wssid style="width:130px" placeholder="SSID"> 密碼 <input id=wpass type=password style="width:130px">
+ <select id=wsec><option>WPA</option><option>WEP</option><option value=nopass>無密碼</option></select><button onclick="tWifiQr()">WiFi QR 內容</button></p>
+ <p><button onclick="tText()">文字統計</button><button onclick="tOut($('ti').value.toUpperCase())">全大寫</button><button onclick="tOut($('ti').value.toLowerCase())">全小寫</button>
+ <button onclick="tSlug()">Slug</button><button onclick="tOut($('ti').value.split(/\\n/).reverse().join('\\n'))">行倒序</button></p>
+ <p><small>YAML/TOML 為簡易轉換，複雜錨點/多行字串請用正式工具核對。WiFi QR 只產生內容字串，唔將密碼傳去外部 QR 服務；請用離線 QR 工具生成圖像。</small></p>
+ </details></div>`}
 function tOut(v){$('to').textContent=v}
 function tJson(){try{tOut(JSON.stringify(JSON.parse($('ti').value),null,2))}catch(e){tOut('JSON 格式錯誤：'+e.message)}}
 async function tHash(){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('ti').value));tOut([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''))}
@@ -229,6 +322,25 @@ function tUnit(){let v=+$('uv').value,u=$('uu').value;tOut(u=='MB'?`${v} MB = ${
 function tRegex(){try{let m=$('ti').value.match(new RegExp($('rx').value,'g'));tOut(m?('配對 '+m.length+'：'+m.join(', ')):'無配對')}catch(e){tOut('Regex 錯誤：'+e.message)}}
 function tCron(){let p=$('cr').value.trim().split(/\s+/);tOut(p.length==5?`分=${p[0]} 時=${p[1]} 日=${p[2]} 月=${p[3]} 星期=${p[4]}（* = 每）`:'Cron 要 5 段：分 時 日 月 星期')}
 
+function tToken(){let a=new Uint8Array(32);crypto.getRandomValues(a);let hex=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');let b64=btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');tOut('Hex: '+hex+'\nBase64URL: '+b64+'\n（唔儲存，請存入密碼管理器/secret 管理）')}
+function tUlid(){let c='0123456789ABCDEFGHJKMNPQRSTVWXYZ',t=Date.now(),o='';for(let i=9;i>=0;i--){o=c[t%32]+o;t=Math.floor(t/32)}let a=new Uint8Array(10);crypto.getRandomValues(a);for(let i=0;i<16;i++)o+=c[a[i%10]%32];tOut(o)}
+async function tHash2(){let alg=$('ha').value;let b=await crypto.subtle.digest(alg,new TextEncoder().encode($('ti').value));tOut(alg+': '+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')+'\n（MD5 已不安全，瀏覽器 WebCrypto 唔提供；新系統用 SHA-256 以上，密碼用 bcrypt/Argon2）')}
+function tBcrypt(){let v=$('ti').value.trim();let m=v.match(/^\$2[aby]\$(\d{2})\$/);tOut(m?('似 bcrypt hash，cost='+m[1]+'（建議 cost ≥12，視伺服器效能調校）'):'唔係 bcrypt 格式（應為 $2b$12$...）。\n提示：bcrypt 應喺伺服器用正式函式庫計算，唔好喺瀏覽器/前端做密碼 hash；新系統可考慮 Argon2id。唔好將真密碼貼去任何網站。')}
+function yamlVal(v,ind){ind=ind||'';if(Array.isArray(v))return v.map(x=>ind+'- '+(typeof x=='object'&&x!==null?'\n'+yamlVal(x,ind+'  '):x)).join('\n');if(v&&typeof v=='object')return Object.entries(v).map(([k,x])=>ind+k+':'+(x&&typeof x=='object'?'\n'+yamlVal(x,ind+'  '):' '+x)).join('\n');return ind+v}
+function tJsonYaml(){try{tOut(yamlVal(JSON.parse($('ti').value)))}catch(e){tOut('JSON 格式錯誤：'+e.message)}}
+function tYamlJson(){try{let o={},stack=[[-1,o]];$('ti').value.split(/\n/).forEach(l=>{if(!l.trim()||l.trim().startsWith('#'))return;let ind=l.match(/^ */)[0].length;let m=l.trim().match(/^([^:]+):\s*(.*)$/);if(!m)return;while(stack.length>1&&ind<=stack[stack.length-1][0])stack.pop();let parent=stack[stack.length-1][1];if(m[2]===''){parent[m[1]]={};stack.push([ind,parent[m[1]]])}else parent[m[1]]=m[2]=='true'?true:m[2]=='false'?false:isNaN(+m[2])?m[2].replace(/^["']|["']$/g,''):+m[2]});tOut(JSON.stringify(o,null,2)+'\n（簡易解析：唔支援清單/錨點/多行字串）')}catch(e){tOut('YAML 解析失敗：'+e.message)}}
+function tJsonToml(){try{let o=JSON.parse($('ti').value),lines=[],secs=[];for(let[k,v]of Object.entries(o)){if(v&&typeof v=='object'&&!Array.isArray(v))secs.push([k,v]);else lines.push(k+' = '+(typeof v=='string'?JSON.stringify(v):Array.isArray(v)?JSON.stringify(v):v))}secs.forEach(([k,v])=>{lines.push('', '['+k+']');for(let[a,b]of Object.entries(v))lines.push(a+' = '+(typeof b=='string'?JSON.stringify(b):b))});tOut(lines.join('\n'))}catch(e){tOut('JSON 格式錯誤：'+e.message)}}
+function tDocker(){let s=$('ti').value.trim().replace(/^docker\s+run\s+/,'');let tok=s.match(/"[^"]*"|'[^']*'|\S+/g)||[];let name='app',ports=[],vols=[],env=[],restart='',image='',cmd=[];for(let i=0;i<tok.length;i++){let t=tok[i].replace(/^["']|["']$/g,'');if(t=='--name')name=tok[++i];else if(t=='-p'||t=='--publish')ports.push(tok[++i]);else if(t=='-v'||t=='--volume')vols.push(tok[++i]);else if(t=='-e'||t=='--env')env.push(tok[++i]);else if(t=='--restart')restart=tok[++i];else if(t=='-d'||t=='--detach'||t=='-it'||t=='-i'||t=='-t')continue;else if(!image)image=t;else cmd.push(t)}
+ if(!image)return tOut('搵唔到 image，例：docker run -d --name web -p 8080:80 -v ./html:/usr/share/nginx/html nginx');
+ let y='services:\n  '+name+':\n    image: '+image+'\n    container_name: '+name+'\n';if(restart)y+='    restart: '+restart+'\n';if(ports.length)y+='    ports:\n'+ports.map(x=>'      - "'+x+'"').join('\n')+'\n';if(vols.length)y+='    volumes:\n'+vols.map(x=>'      - '+x).join('\n')+'\n';if(env.length)y+='    environment:\n'+env.map(x=>'      - '+x).join('\n')+'\n';if(cmd.length)y+='    command: '+cmd.join(' ')+'\n';tOut(y+'（簡易轉換，network/capabilities 等請人手核對）')}
+const OUI={'001B44':'SanDisk','000C29':'VMware','005056':'VMware','001C42':'Parallels','080027':'VirtualBox','B827EB':'Raspberry Pi','DCA632':'Raspberry Pi','001A11':'Google','F4F5D8':'Google','3C5AB4':'Google','001E8C':'ASUS','AC9E17':'ASUS','0018F8':'Cisco','00000C':'Cisco','001B0D':'Cisco','0023EB':'Cisco','F0D1A9':'Apple','3C0754':'Apple','A4B197':'Apple','001B63':'Apple','0050E4':'Apple','001C10':'Dell','F8B156':'Dell','001422':'Dell','001871':'HP','3C4A92':'HP','001A4B':'HP','001F29':'HP','001B78':'HP','001E0B':'HP','00237D':'HP','001E7A':'Intel','0016EA':'Intel','001B21':'Intel','001E67':'Intel','00216A':'Intel','5C514F':'Intel','001517':'Intel','001CC0':'Intel','001F3B':'Intel','002314':'Intel','001E65':'Intel','0024D7':'Intel','001E64':'Intel','001E63':'Intel'};
+function tMac(){let m=$('mac').value.trim().toUpperCase().replace(/[^0-9A-F]/g,'');if(m.length!=12)return tOut('MAC 格式錯誤，要 12 位十六進制');let oui=m.slice(0,6);let local=parseInt(m.slice(0,2),16)&2;tOut('MAC '+m.match(/.{2}/g).join(':')+'\nOUI '+oui+'：'+(OUI[oui]||'離線常見清單搵唔到（唔代表不存在，可查 IEEE OUI 資料庫）')+(local?'\n⚠ 本地管理地址（locally administered），可能係隨機化 MAC':'\n全球唯一地址（universal）'))}
+function tMacGen(){let a=new Uint8Array(6);crypto.getRandomValues(a);a[0]=(a[0]&0xFE)|0x02;tOut([...a].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join(':')+'\n（本地管理、單播地址）')}
+function tUla(){let a=new Uint8Array(5);crypto.getRandomValues(a);let h=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');tOut('ULA 前綴：fd'+h.slice(0,2)+':'+h.slice(2,6)+':'+h.slice(6,10)+'::/48\n範例地址：fd'+h.slice(0,2)+':'+h.slice(2,6)+':'+h.slice(6,10)+'::1/64\n（RFC 4193 私有 IPv6，唔好用喺公開互聯網路由）')}
+function tWifiQr(){let ssid=$('wssid').value,sec=$('wsec').value,pw=$('wpass').value;if(!ssid)return tOut('請入 SSID');let esc2=x=>x.replace(/([\\;,:"])/g,'\\$1');let payload='WIFI:T:'+sec+';S:'+esc2(ssid)+';'+(sec=='nopass'?'':'P:'+esc2(pw)+';')+';';tOut(payload+'\n將以上內容用離線 QR 工具生成 QR code，手機掃描即可連 WiFi。密碼無傳去外部服務。')}
+function tText(){let v=$('ti').value;let words=v.trim()?v.trim().split(/\s+/).length:0;let cjk=(v.match(/[\u4e00-\u9fff]/g)||[]).length;tOut('字元 '+v.length+'（唔計空格 '+(v.replace(/\s/g,'').length)+'）\n中文字 '+cjk+'\n英文詞 '+words+'\n行數 '+(v?v.split(/\n/).length:0)+'\n位元組（UTF-8） '+new TextEncoder().encode(v).length+'\n閱讀時間約 '+Math.max(1,Math.round(cjk/400+words/200))+' 分鐘')}
+function tSlug(){tOut($('ti').value.trim().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g,'-').replace(/^-|-$/g,''))}
+
 /* 第六批：WiFi熱圖 / 虛擬化計算 / 網絡圖 / 個人化簡易搜尋指令（本機） */
 function prefs(){return store('tm_prefs',{simple:false,font:16,theme:'light',role:'IT支援',name:''})}
 function applyPrefs(){let p=prefs();document.body.classList.toggle('simple',!!p.simple);document.body.classList.toggle('dark',p.theme=='dark');document.body.style.fontSize=(p.font||16)+'px'}
@@ -238,8 +350,15 @@ function settings(){let p=prefs();$('app').innerHTML=`<div class=card><h2>個人
 <p>字體 <select id=pf2>${[14,16,18,20,22].map(n=>`<option ${p.font==n?'selected':''}>${n}</option>`).join('')}</select>px
 主題 <select id=pt><option value=light ${p.theme=='light'?'selected':''}>淺色</option><option value=dark ${p.theme=='dark'?'selected':''}>深色</option></select></p>
 <button onclick="savePrefs()">儲存並即時套用</button><button onclick="save('tm_prefs',{simple:false,font:16,theme:'light',role:'IT支援',name:''});applyPrefs();settings()">重設個人化（唔刪紀錄）</button>
-<p><small>設定存本機，重新整理保持。簡易模式只改顯示，唔刪功能。</small></p></div>`}
+<h3>🔊 廣東話朗讀</h3><p><small class=voicestat></small></p>
+<p>聲音 <select id=tv>${cantoneseVoices().map(v=>`<option value="${esc(v.voiceURI)}" ${ttsPrefs().voiceURI==v.voiceURI?'selected':''}>${esc(v.name)}（${esc(v.lang)}）</option>`).join('')||'<option value="">未偵測到廣東話聲</option>'}</select></p>
+<p>語速 <input id=trate type=range min=0.7 max=1.3 step=0.1 value="${ttsPrefs().rate}"> <span id=trateV>${ttsPrefs().rate}</span> 音調 <input id=tpitch type=range min=0.8 max=1.2 step=0.1 value="${ttsPrefs().pitch}"> <span id=tpitchV>${ttsPrefs().pitch}</span></p>
+<button onclick="saveTts()">儲存朗讀設定</button><button onclick="saveTts();speakText('你好，呢個係 TechMate 廣東話朗讀測試。今日都要順順利利。')">試聽</button><button onclick="speechCtl('stop')">停止</button> <span class=speechstat role=status></span>
+<p><small>只用廣東話聲（yue / zh-HK），冇就老實講，唔用普通話扮。iPad 冇聲：設定 → 輔助使用 → 語音內容 → 聲音 → 中文（香港）下載。</small></p>
+<p><small>設定存本機，重新整理保持。簡易模式只改顯示，唔刪功能。首頁捷徑同卡片喺「今日要知」自訂。</small></p></div>`;refreshVoiceStatus();
+ $('trate').oninput=e=>$('trateV').textContent=e.target.value;$('tpitch').oninput=e=>$('tpitchV').textContent=e.target.value}
 function savePrefs(){save('tm_prefs',{name:$('pn').value,role:$('pr').value,simple:$('ps').checked,font:+$('pf2').value,theme:$('pt').value});applyPrefs();settings();alert('已儲存')}
+function saveTts(){save('tm_tts',{voiceURI:$('tv').value,rate:+$('trate').value,pitch:+$('tpitch').value});refreshVoiceStatus()}
 const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝','offline'],['ai byok key','ai'],['部署 同步 github pages 說明','plan'],['新聞 ai','news'],['招標 政策 資助','gov'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc']];
 function globalSearch(){let q=$('gs').value.trim().toLowerCase();if(!q){$('gr').innerHTML='';return}
  let hits=COMMANDS.filter(c=>c[0].includes(q)).map(c=>`<button onclick="show('${c[1]}')">${esc(c[0])}</button>`);
