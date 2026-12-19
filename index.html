@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b5563"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>TechMate HK｜香港資訊科技人員工作平台</title>
+<title>TechMate HK｜香港資訊科技人員工作平台</title><meta name="description" content="TechMate HK：香港資訊科技人員一站式工作平台——保安警報、資產、Helpdesk、監測、備份、工具箱同進修，資料存本機。"><meta property="og:type" content="website"><meta property="og:site_name" content="TechMate HK"><meta property="og:title" content="TechMate HK｜香港資訊科技人員工作平台"><meta property="og:description" content="保安警報、資產、Helpdesk、監測、備份、工具箱同進修一處搞掂；公開數據連官方來源，個人紀錄存本機。"><meta property="og:url" content="https://matthewksc1219.github.io/techmate-hk/"><meta property="og:image" content="https://matthewksc1219.github.io/techmate-hk/icon.svg"><meta property="og:locale" content="zh_HK"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="TechMate HK｜香港資訊科技人員工作平台"><meta name="twitter:description" content="香港 IT 人員一站式工作平台，資料存本機。">
 <style>body{font-family:system-ui;margin:0;background:#f6f8f9;color:#123}header{background:#0b5563;color:#fff;padding:16px}main{max-width:1000px;margin:auto;padding:16px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.tile{background:#e6f2f4;border-radius:14px;padding:18px;text-align:center}body.dark .tile{background:#24434d}.tile b{display:block;font-size:42px;line-height:1.2}.tile.hot{outline:4px solid #c2410c}.light{display:inline-block;width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:8px}.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;overflow-wrap:anywhere}button{min-height:44px;padding:8px 14px;margin:2px}input,select,textarea{padding:10px;margin:2px;max-width:100%}.demo{color:#b45309;font-weight:700}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}.wrap{overflow-x:auto}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.navcat{background:#fff;border-radius:12px;padding:8px}body.dark .navcat{background:#1b3038}.navcat b{display:block;margin:2px 4px 6px;color:#0b5563}body.dark .navcat b{color:#9fd8e0}.navcat button{display:block;width:100%;text-align:left;margin:2px 0}button.active{background:#0b5563;color:#fff;font-weight:700}body.simple{font-size:20px;line-height:1.7}body.simple button{min-height:56px;font-size:18px}body.dark{background:#102027;color:#e8f1f2}body.dark .card{background:#1b3038;color:#e8f1f2}canvas{max-width:100%;height:auto;border:1px solid #999;background:#fff}
 header{padding:10px 16px}.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;max-width:1000px;margin:auto}
 .brand h1{margin:0;font-size:26px;line-height:1.15}.subtitle{margin:2px 0 0;opacity:.92}
@@ -13,8 +13,8 @@ details.demo{margin:4px 0;font-size:14px}details.demo summary{cursor:pointer;pad
 body.simple .searchrow input,body.simple #bkbar button{min-height:52px;font-size:18px}
 </style></head>
 <body><header><div class=topbar><div class=brand><h1>🛡 TechMate HK</h1><p class=subtitle id=subtitle>香港資訊科技人員工作平台</p></div><div class=weatherbox><span id=w>天氣載入中…</span><select id=langsel onchange="setLang(this.value)" aria-label="語言 Language"><option value=tc>繁體</option><option value=sc>简体</option><option value=en>EN</option></select><select id=dist aria-label="地區"><option>沙田</option><option>香港天文台</option><option>荃灣</option><option>屯門</option><option>將軍澳</option><option>元朗公園</option></select></div></div><div id=wwarn role=status hidden></div></header>
-<main><details class=demo><summary>GitHub Pages 靜態版 · 資料存本機</summary><p>公開數據直接連官方來源，失敗顯示快照標示；唔入真 key／密碼。版本同更新記錄喺「部署/同步說明」。</p></details><p id=netstat role=status style="margin:2px 0"></p>
-<div id=bkbar role=status><span>💾 未匯出備份，記錄只存本機。</span><button onclick="show('plan')">去備份匯出</button><button onclick="snoozeBk()">聽日再提醒</button></div>
+<main><details class=demo><summary id=demoSum>GitHub Pages 靜態版 · 資料存本機</summary><p id=demoTxt>公開數據直接連官方來源，失敗顯示快照標示；唔入真 key／密碼。版本同更新記錄喺「部署/同步說明」。</p><p><button id=shareBtn onclick="shareSite()">🔗 分享 TechMate HK</button> <span id=shareMsg></span></p></details><p id=netstat role=status style="margin:2px 0"></p>
+<div id=bkbar role=status><span id=bkTxt>💾 未匯出備份，記錄只存本機。</span><button id=bkGo onclick="show('plan')">去備份匯出</button><button id=bkSnooze onclick="snoozeBk()">聽日再提醒</button></div>
 <div class=searchrow><input id=gs type=search aria-label="全站搜尋" placeholder="🔍 搜尋功能，例如：備份、WiFi、報價（Ctrl+K）" oninput="globalSearch()"><div id=gr></div></div><nav id=nav></nav><section id=app></section></main>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -30,7 +30,7 @@ async function api(k){const snap={data:null,source_status:"snapshot（官方來�
 const meta=j=>`<p><small>來源：${esc(j.source)} · ${esc(j.source_status)} · ${esc(j.generated_at)}</small></p>`;
 async function loadWeather(){const d=$('dist').value,j=await api("weather?district="+encodeURIComponent(d)),w=j.data||{};$('w').textContent=w.temperature?`${d} ${w.temperature.value}°C · 濕度 ${w.humidity?.value??"-"}%`:`${d} 天氣快照`;const wb=$('wwarn');if(w.warning){wb.textContent="⚠ "+w.warning;wb.hidden=false}else{wb.textContent="";wb.hidden=true}}
 $('dist').onchange=loadWeather;loadWeather();
-const NAVCATS=[['今日',[['today','今日要知'],['brief','晨報'],['reminders','提醒/行事曆'],['dashboard','儀表板牆'],['records','紀錄']]],['資訊',[['alerts','警報'],['kev','KEV'],['jobs','職位'],['learn','每日學習'],['news','IT新聞/AI'],['gov','政府招標/政策']]],['運維管理',[['assets','資產總表'],['cases','Helpdesk案例'],['monitor','監測'],['backup','備份狀態'],['security','保安中心'],['team','團隊'],['wifi','WiFi熱圖'],['virt','虛擬化計算'],['diagram','網絡圖'],['opsplus','資產/SLA/健康閉環'],['emergency','緊急/排查嚮導'],['opsreg','事件/項目/值班/變更'],['labels','QR標籤/掃描'],['photos','相片記錄'],['rack','機櫃U位'],['ipnet','IP/埠位/線纜'],['mdm','MDM裝置']]],['進修',[['cpd','CPD/學習路線'],['exams','專業考試']]],['商業',[['quote','報價'],['contracts','合約/供應商/採購'],['reports','報告中心'],['budget','預算/知識庫/滿意度']]],['工具/設定',[['tools','工具箱'],['ai','AI/BYOK示範'],['plan','部署/同步說明'],['offline','離線/PWA'],['settings','個人化設定'],['directory','工具/軟件目錄'],['calc','RAID/UPS/EOL/CVE'],['linux','Linux專區'],['cloudmgmt','雲端管理']]]];
+const NAVCATS=[['今日',[['today','今日要知'],['brief','晨報'],['reminders','提醒/行事曆'],['dashboard','儀表板牆'],['records','紀錄']]],['資訊',[['alerts','警報'],['kev','KEV'],['jobs','職位'],['learn','每日學習'],['news','IT新聞/AI'],['gov','政府招標/政策']]],['運維管理',[['assets','資產總表'],['cases','Helpdesk案例'],['monitor','監測'],['backup','備份狀態'],['security','保安中心'],['team','團隊'],['wifi','WiFi熱圖'],['virt','虛擬化計算'],['diagram','網絡圖'],['opsplus','資產/SLA/健康閉環'],['emergency','緊急/排查嚮導'],['opsreg','事件/項目/值班/變更'],['labels','QR標籤/掃描'],['photos','相片記錄'],['rack','機櫃U位'],['ipnet','IP/埠位/線纜'],['mdm','MDM裝置']]],['進修',[['cpd','CPD/學習路線'],['exams','專業考試']]],['商業',[['quote','報價'],['contracts','合約/供應商/採購'],['reports','報告中心'],['budget','預算/知識庫/滿意度']]],['工具/設定',[['tools','工具箱'],['ai','AI/BYOK示範'],['plan','部署/同步說明'],['offline','離線/PWA'],['settings','個人化設定'],['directory','工具/軟件目錄'],['calc','RAID/UPS/EOL/CVE'],['linux','Linux專區'],['cloudmgmt','雲端管理'],['export','匯出中心']]]];
 const TABS=NAVCATS.flatMap(c=>c[1]);
 $('nav').innerHTML=NAVCATS.map(c=>`<div class=navcat><b>${c[0]}</b>${c[1].map(t=>`<button data-tab="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join('')}</div>`).join('');
 async function show(k){if(window._dashTimer){clearInterval(window._dashTimer);window._dashTimer=null}document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==k));
@@ -39,7 +39,7 @@ async function show(k){if(window._dashTimer){clearInterval(window._dashTimer);wi
   if(k=='kev')h+=(j.data||[]).map(x=>`<div class=card><b>${esc(x.cveID)}</b> ${esc(x.vendorProject)} ${esc(x.product)}<p>${esc(x.vulnerabilityName)} · 加入 ${esc(x.dateAdded)} · 到期 ${esc(x.dueDate)}</p></div>`).join('')||'<div class=card>暫無</div>';
   if(k=='jobs'){const d=j.data||{};h+=`<div class=card>政府職位 ${d.total??"-"}，IT 相關 ${d.it_count??"-"}（申請只去官方 G.F.340）</div>`+(d.items||[]).map(x=>`<div class=card><b>${esc(x.title)}</b><p>${esc(x.dept)} 截止 ${esc(x.closing)}</p><a href="${esc(x.link)}" target=_blank rel=noopener>官方詳情</a></div>`).join('')}
   $('app').innerHTML=h;return}
- if(k=='labels')return labelsPage();if(k=='photos')return photosPage();if(k=='rack')return rackPage();if(k=='ipnet')return ipnetPage();if(k=='mdm')return mdmPage();if(k=='linux')return linuxPage();if(k=='cloudmgmt')return cloudPage();if(k=='budget')return budgetPage();if(k=='news')return newsPage();if(k=='gov')return govPage();if(k=='cpd')return cpdPage();if(k=='exams')return examsPage();if(k=='emergency')return emergencyPage();if(k=='opsreg')return opsReg();if(k=='directory')return directoryPage();if(k=='calc')return calcPage();if(k=='security')return security(); if(k=='dashboard')return dashboard(); if(k=='offline')return offline(); if(k=='ai')return aiPage(); if(k=='plan')return planPage(); if(k=='reminders')return reminders(); if(k=='reports')return reports(); if(k=='contracts')return contracts(); if(k=='wifi')return wifi(); if(k=='virt')return virt(); if(k=='diagram')return diagram(); if(k=='settings')return settings(); if(k=='quote')return quote(); if(k=='tools')return tools(); if(k=='opsplus')return opsPlus();if(k=='assets')return assets(); if(k=='cases')return cases(); if(k=='learn')return learn(); if(k=='monitor')return monitor(); if(k=='backup')return backup(); if(k=='team')return team();
+ if(k=='export')return exportPage();if(k=='labels')return labelsPage();if(k=='photos')return photosPage();if(k=='rack')return rackPage();if(k=='ipnet')return ipnetPage();if(k=='mdm')return mdmPage();if(k=='linux')return linuxPage();if(k=='cloudmgmt')return cloudPage();if(k=='budget')return budgetPage();if(k=='news')return newsPage();if(k=='gov')return govPage();if(k=='cpd')return cpdPage();if(k=='exams')return examsPage();if(k=='emergency')return emergencyPage();if(k=='opsreg')return opsReg();if(k=='directory')return directoryPage();if(k=='calc')return calcPage();if(k=='security')return security(); if(k=='dashboard')return dashboard(); if(k=='offline')return offline(); if(k=='ai')return aiPage(); if(k=='plan')return planPage(); if(k=='reminders')return reminders(); if(k=='reports')return reports(); if(k=='contracts')return contracts(); if(k=='wifi')return wifi(); if(k=='virt')return virt(); if(k=='diagram')return diagram(); if(k=='settings')return settings(); if(k=='quote')return quote(); if(k=='tools')return tools(); if(k=='opsplus')return opsPlus();if(k=='assets')return assets(); if(k=='cases')return cases(); if(k=='learn')return learn(); if(k=='monitor')return monitor(); if(k=='backup')return backup(); if(k=='team')return team();
  if(k=='today')return todayPage();
  if(k=='brief')return briefPage();
  if(k=='records'){let r=store('tm',[]);$('app').innerHTML=`<div class=card><h2>基本紀錄</h2><input id=t placeholder="新增紀錄"><button onclick="addRec()">新增</button><button onclick="exportLocal()">匯出本機資料 JSON</button><span id=syncmsg></span>${r.map((x,i)=>`<p>${esc(x)} <button onclick="delRec(${i})">完成/刪除</button></p>`).join('')}</div>`}
@@ -359,7 +359,7 @@ function settings(){let p=prefs();$('app').innerHTML=`<div class=card><h2>個人
  $('trate').oninput=e=>$('trateV').textContent=e.target.value;$('tpitch').oninput=e=>$('tpitchV').textContent=e.target.value}
 function savePrefs(){save('tm_prefs',{name:$('pn').value,role:$('pr').value,simple:$('ps').checked,font:+$('pf2').value,theme:$('pt').value});applyPrefs();settings();alert('已儲存')}
 function saveTts(){save('tm_tts',{voiceURI:$('tv').value,rate:+$('trate').value,pitch:+$('tpitch').value});refreshVoiceStatus()}
-const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝','offline'],['ai byok key','ai'],['部署 同步 github pages 說明','plan'],['新聞 ai','news'],['招標 政策 資助','gov'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc']];
+const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝','offline'],['ai byok key','ai'],['部署 同步 github pages 說明','plan'],['新聞 ai','news'],['招標 政策 資助','gov'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc'],['匯出 備份 csv markdown','export'],['分享 share','plan'],['安裝 pwa 主畫面','offline']];
 function globalSearch(){let q=$('gs').value.trim().toLowerCase();if(!q){$('gr').innerHTML='';return}
  let hits=COMMANDS.filter(c=>c[0].includes(q)).map(c=>`<button onclick="show('${c[1]}')">${esc(c[0])}</button>`);
  hits=hits.concat(CASES.map((c,i)=>({c,i})).filter(({c})=>c.join(' ').toLowerCase().includes(q)).slice(0,5).map(({c})=>`<button onclick="show('cases')">案例：${esc(c[0])} ${esc(c[1])}</button>`));
@@ -524,7 +524,10 @@ function security(){let d=secData(),st=secStatusFrom(d),base=store('tm_sec_basel
  ${SECQUIZ.map((q,i)=>`<div class=card><p><b>${i+1}. ${esc(q[0])}</b></p>${q[1].map((o,j)=>`<button onclick="answerQuiz(${i},${j})">${esc(o)}</button>`).join('')}<p id=sq${i}>${secAnswers[i]===undefined?'':(secAnswers[i]==q[2]?'✅ 答啱。':'❌ 未啱。')+esc(q[3])}</p></div>`).join('')}
  <button onclick="secAnswers={};security()">重做測驗</button></div>
  <div class=card><h3>保安基線自評清單</h3><p>已完成 ${base.length}/${BASELINE.length}（${Math.round(base.length/BASELINE.length*100)}%）· 參考 CIS Controls / NIST CSF / 香港政府及 HKCERT 保安指引概念整理，<b>唔係認證、唔代表合規</b>。</p>
- ${BASELINE.map((b,i)=>`<p><label><input type=checkbox ${base.includes(i)?'checked':''} onchange="toggleBase(${i})"> ${esc(b)}</label></p>`).join('')}</div>`}
+ ${BASELINE.map((b,i)=>`<p><label><input type=checkbox ${base.includes(i)?'checked':''} onchange="toggleBase(${i})"> ${esc(b)}</label></p>`).join('')}</div>
+ <div class=card><h3>帳戶與到期跟進</h3>${secFollowHtml(d)}
+ <p><button onclick="exportSecReport()">匯出保安報告 Markdown</button><button onclick="show('tools')">去工具箱（密碼產生/強度）</button><button onclick="show('export')">去匯出中心備份</button></p>
+ <p><small>唔好喺呢度入密碼；帳戶只記名稱同 MFA 狀態，密碼用密碼管理器（Bitwarden/KeePassXC 等）。</small></p></div>`}
 function addPatch(){if(!$('spt').value.trim())return alert('請填修補事項');let p=store('tm_patches',[]);p.unshift({title:$('spt').value,sys:$('sps').value,sev:$('spv').value,due:$('spd').value,done:false});save('tm_patches',p);security()}
 function donePatch(i){let p=store('tm_patches',[]);p[i].done=true;save('tm_patches',p);security()}
 function delPatch(i){let p=store('tm_patches',[]);p.splice(i,1);save('tm_patches',p);security()}
@@ -561,10 +564,13 @@ function offline(){let sw='serviceWorker' in navigator;
  <p style="font-size:22px"><b>${navigator.onLine?'🟢 現時有網絡':'🔴 現時離線'}</b></p>
  <p>Service Worker：${sw?(window._swStatus||'支援，註冊結果待確認'):'呢個瀏覽器唔支援'} · 只快取 app shell（首頁/manifest/圖示），<b>唔快取即時數據</b>；離線時警報、職位、天氣等即時數據用唔到，本機紀錄（localStorage）照用。</p>
  <p><b>真推送未接通</b>：提醒只喺開住平台時睇到，唔會主動彈通知。本機儲存，資料只喺呢部裝置。</p>
- <h3>安裝到主畫面</h3><ul>
- <li>iPad/iPhone Safari：撳「分享」→「加入主畫面」。</li>
- <li>Android Chrome：選單「⋮」→「安裝應用程式／加入主畫面」。</li>
- <li>桌面 Chrome/Edge：網址列安裝圖示，或選單「安裝 TechMate HK」。</li></ul>
+ <h3>安裝教學（PWA）</h3>
+ <p>而家狀態：${isStandalone()?'✅ 已用安裝版（主畫面圖示）開啟':'🌐 用瀏覽器開啟，未安裝或未用圖示開'}${window._installPrompt?' · <button onclick="installPwa()">立即安裝</button>':' · 呢個瀏覽器未提供一撳安裝，跟下面步驟手動加'}</p>
+ <details><summary><b>iPad / iPhone（Safari）</b></summary><ol><li>用 Safari 開呢頁（唔好用其他 App 內置瀏覽器）。</li><li>撳工具列「分享」圖示（方框加箭咀）。</li><li>向下拉揀「加入主畫面」，名稱保留 TechMate HK，撳「加入」。</li><li>之後由主畫面圖示開，全螢幕顯示。</li></ol></details>
+ <details><summary><b>Android（Chrome）</b></summary><ol><li>撳右上角「⋮」選單。</li><li>揀「安裝應用程式」或「加入主畫面」。</li><li>確認安裝，主畫面會出現圖示。</li></ol></details>
+ <details><summary><b>電腦（Chrome / Edge）</b></summary><ol><li>睇網址列右邊有冇安裝圖示，撳佢。</li><li>冇就開選單揀「安裝 TechMate HK」。</li><li>安裝後可由桌面/工作列開，離線用到已快取畫面。</li></ol></details>
+ <p><button onclick="updateSw()">檢查更新（Service Worker）</button> <span id=swMsg></span></p>
+ <p><small>安裝唔等於備份：清除瀏覽器資料仍會刪本機紀錄，定期去匯出中心備份。真推送未接通，安裝後都唔會主動彈通知。</small></p>
  <p><small>安裝後仍受 登入 登入保護；清除瀏覽器資料會刪走本機紀錄，重要資料請匯出備份。</small></p>
  <button onclick="offline()">重新檢查狀態</button></div>`}
 /* AI chatbot / BYOK 設定示範：絕不儲存或傳送真 key */
@@ -757,13 +763,16 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
 
 /* ===== 補齊批次：三語 / QR / 相片 / 機櫃 / IP埠位線纜 / MDM / Linux / 雲端管理 / 預算知識庫滿意度 ===== */
 const LANGCAT={'今日':['今日','今日','Today'],'資訊':['資訊','资讯','Info'],'運維管理':['運維管理','运维管理','Operations'],'進修':['進修','进修','Learning'],'商業':['商業','商业','Business'],'工具/設定':['工具/設定','工具/设置','Tools/Settings']};
-const LANGTAB={today:['今日要知','今日要知','Today'],brief:['晨報','晨报','Morning brief'],reminders:['提醒/行事曆','提醒/日历','Reminders'],dashboard:['儀表板牆','仪表板墙','Dashboard'],records:['紀錄','记录','Records'],alerts:['警報','警报','Alerts'],kev:['KEV','KEV','KEV'],jobs:['職位','职位','Jobs'],learn:['每日學習','每日学习','Daily learning'],news:['IT新聞/AI','IT新闻/AI','IT News/AI'],gov:['政府招標/政策','政府招标/政策','Gov tenders/policy'],assets:['資產總表','资产总表','Assets'],cases:['Helpdesk案例','Helpdesk案例','Helpdesk cases'],monitor:['監測','监测','Monitoring'],backup:['備份狀態','备份状态','Backup'],security:['保安中心','保安中心','Security'],team:['團隊','团队','Team'],wifi:['WiFi熱圖','WiFi热图','WiFi heatmap'],virt:['虛擬化計算','虚拟化计算','Virtualisation'],diagram:['網絡圖','网络图','Network diagram'],opsplus:['資產/SLA/健康閉環','资产/SLA/健康闭环','Asset/SLA/Health'],emergency:['緊急/排查嚮導','紧急/排查向导','Emergency guide'],opsreg:['事件/項目/值班/變更','事件/项目/值班/变更','Incidents/Projects'],labels:['QR標籤/掃描','QR标签/扫描','QR labels/scan'],photos:['相片記錄','相片记录','Photo records'],rack:['機櫃U位','机柜U位','Rack U map'],ipnet:['IP/埠位/線纜','IP/端口/线缆','IP/Ports/Cables'],mdm:['MDM裝置','MDM设备','MDM devices'],cpd:['CPD/學習路線','CPD/学习路线','CPD/Roadmaps'],exams:['專業考試','专业考试','Exams'],quote:['報價','报价','Quotation'],contracts:['合約/供應商/採購','合同/供应商/采购','Contracts'],reports:['報告中心','报告中心','Reports'],budget:['預算/知識庫/滿意度','预算/知识库/满意度','Budget/KB/Satisfaction'],tools:['工具箱','工具箱','Toolbox'],ai:['AI/BYOK示範','AI/BYOK示范','AI/BYOK demo'],plan:['部署/同步說明','部署/同步说明','Deploy/Sync'],offline:['離線/PWA','离线/PWA','Offline/PWA'],settings:['個人化設定','个人化设置','Settings'],directory:['工具/軟件目錄','工具/软件目录','Directory'],calc:['RAID/UPS/EOL/CVE','RAID/UPS/EOL/CVE','RAID/UPS/EOL/CVE'],linux:['Linux專區','Linux专区','Linux'],cloudmgmt:['雲端管理','云端管理','Cloud management']};
+const LANGTAB={today:['今日要知','今日要知','Today'],brief:['晨報','晨报','Morning brief'],reminders:['提醒/行事曆','提醒/日历','Reminders'],dashboard:['儀表板牆','仪表板墙','Dashboard'],records:['紀錄','记录','Records'],alerts:['警報','警报','Alerts'],kev:['KEV','KEV','KEV'],jobs:['職位','职位','Jobs'],learn:['每日學習','每日学习','Daily learning'],news:['IT新聞/AI','IT新闻/AI','IT News/AI'],gov:['政府招標/政策','政府招标/政策','Gov tenders/policy'],assets:['資產總表','资产总表','Assets'],cases:['Helpdesk案例','Helpdesk案例','Helpdesk cases'],monitor:['監測','监测','Monitoring'],backup:['備份狀態','备份状态','Backup'],security:['保安中心','保安中心','Security'],team:['團隊','团队','Team'],wifi:['WiFi熱圖','WiFi热图','WiFi heatmap'],virt:['虛擬化計算','虚拟化计算','Virtualisation'],diagram:['網絡圖','网络图','Network diagram'],opsplus:['資產/SLA/健康閉環','资产/SLA/健康闭环','Asset/SLA/Health'],emergency:['緊急/排查嚮導','紧急/排查向导','Emergency guide'],opsreg:['事件/項目/值班/變更','事件/项目/值班/变更','Incidents/Projects'],labels:['QR標籤/掃描','QR标签/扫描','QR labels/scan'],photos:['相片記錄','相片记录','Photo records'],rack:['機櫃U位','机柜U位','Rack U map'],ipnet:['IP/埠位/線纜','IP/端口/线缆','IP/Ports/Cables'],mdm:['MDM裝置','MDM设备','MDM devices'],cpd:['CPD/學習路線','CPD/学习路线','CPD/Roadmaps'],exams:['專業考試','专业考试','Exams'],quote:['報價','报价','Quotation'],contracts:['合約/供應商/採購','合同/供应商/采购','Contracts'],reports:['報告中心','报告中心','Reports'],budget:['預算/知識庫/滿意度','预算/知识库/满意度','Budget/KB/Satisfaction'],tools:['工具箱','工具箱','Toolbox'],ai:['AI/BYOK示範','AI/BYOK示范','AI/BYOK demo'],plan:['部署/同步說明','部署/同步说明','Deploy/Sync'],offline:['離線/PWA','离线/PWA','Offline/PWA'],settings:['個人化設定','个人化设置','Settings'],directory:['工具/軟件目錄','工具/软件目录','Directory'],calc:['RAID/UPS/EOL/CVE','RAID/UPS/EOL/CVE','RAID/UPS/EOL/CVE'],linux:['Linux專區','Linux专区','Linux'],cloudmgmt:['雲端管理','云端管理','Cloud management'],export:['匯出中心','导出中心','Export centre']};
 function curLang(){return localStorage.tm_lang||'tc'}
 function setLang(l){localStorage.tm_lang=l;applyLang()}
 function applyLang(){let l=curLang(),i=l=='sc'?1:l=='en'?2:0;let s=$('langsel');if(s)s.value=l;document.documentElement.lang=l=='sc'?'zh-Hans':l=='en'?'en':'zh-Hant-HK';
  $('nav').innerHTML=NAVCATS.map(c=>`<div class=navcat><b>${esc((LANGCAT[c[0]]||[c[0]])[i]||c[0])}</b>${c[1].map(t=>`<button data-tab="${t[0]}" onclick="show('${t[0]}')">${esc((LANGTAB[t[0]]||[t[1]])[i]||t[1])}</button>`).join('')}</div>`).join('');
  let sub=$('subtitle');if(sub)sub.textContent=l=='sc'?'香港资讯科技人员工作平台':l=='en'?'Hong Kong IT Professionals Workbench':'香港資訊科技人員工作平台';
- let gs=$('gs');if(gs)gs.placeholder=l=='sc'?'🔍 搜索功能，例如：备份、WiFi、报价（Ctrl+K）':l=='en'?'🔍 Search features, e.g. backup, WiFi, quote (Ctrl+K)':'🔍 搜尋功能，例如：備份、WiFi、報價（Ctrl+K）'}
+ let gs=$('gs');if(gs)gs.placeholder=l=='sc'?'🔍 搜索功能，例如：备份、WiFi、报价（Ctrl+K）':l=='en'?'🔍 Search features, e.g. backup, WiFi, quote (Ctrl+K)':'🔍 搜尋功能，例如：備份、WiFi、報價（Ctrl+K）';
+ const UI={demoSum:['GitHub Pages 靜態版 · 資料存本機','GitHub Pages 静态版 · 资料存本机','GitHub Pages static · data stays on device'],demoTxt:['公開數據直接連官方來源，失敗顯示快照標示；唔入真 key／密碼。版本同更新記錄喺「部署/同步說明」。','公开数据直接连官方来源，失败显示快照标示；不要输入真 key／密码。版本和更新记录在「部署/同步说明」。','Public data connects to official sources; failures are labelled as snapshots. Never enter real keys/passwords.'],shareBtn:['🔗 分享 TechMate HK','🔗 分享 TechMate HK','🔗 Share TechMate HK'],bkTxt:['💾 未匯出備份，記錄只存本機。','💾 未导出备份，记录只存本机。','💾 No backup exported yet; records stay on this device.'],bkGo:['去備份匯出','去备份导出','Export backup'],bkSnooze:['聽日再提醒','明天再提醒','Remind tomorrow']};
+ Object.entries(UI).forEach(([id,v])=>{let el=$(id);if(el)el.textContent=v[i]});
+ let dist=$('dist');if(dist)dist.setAttribute('aria-label',l=='en'?'District':'地區')}
 
 /* QR 標籤 / 掃描 */
 function labelsPage(){let a=store('tm_assets',[]);
@@ -875,6 +884,70 @@ function delBudget(i){let b=store('tm_budget',[]);b.splice(i,1);save('tm_budget'
 function addKb(){if(!$('kbT').value.trim())return alert('填標題');let kb=store('tm_kb',[]);kb.unshift({t:$('kbT').value,b:$('kbB').value});save('tm_kb',kb);budgetPage()}
 function delKb(i){let kb=store('tm_kb',[]);kb.splice(i,1);save('tm_kb',kb);budgetPage()}
 function addSat(){let s=store('tm_sat',[]);s.push({score:+$('satScore').value,note:$('satNote').value,at:new Date().toLocaleDateString('zh-HK')});save('tm_sat',s);budgetPage()}
+/* ===== 五項小步：匯出中心 / 保安跟進 / PWA安裝 / 分享 / 三語擴展 ===== */
+const EXPORT_GROUPS=[['資產與運維',['tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup']],['紀錄與任務',['tm','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom']],['商業',['tm_quote','tm_contracts','tm_suppliers','tm_budget']],['保安與學習',['tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams']],['個人化與同步',['tm_prefs','tm_home','tm_tts','tm_syncmeta']],['相片（較大）',['tm_photos']]];
+function exportInventory(){let keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm'))keys.push(k)}
+ return keys.map(k=>{let v=localStorage[k]||'';let n='';try{let j=JSON.parse(v);n=Array.isArray(j)?j.length+' 項':typeof j=='object'?'設定':''}catch(e){}
+  return{key:k,bytes:new Blob([v]).size,count:n,sensitive:/byok|key|secret|password/i.test(k)}}).sort((a,b)=>b.bytes-a.bytes)}
+function exportPage(){let inv=exportInventory(),total=inv.reduce((a,x)=>a+x.bytes,0);
+ $('app').innerHTML=`<div class=card><h2>匯出中心</h2>
+ <p><b>結論：本機共 ${inv.length} 組資料，約 ${(total/1024).toFixed(1)} KB。</b>揀組匯出 JSON（可匯入還原）或 Markdown 摘要（俾人睇，唔可還原）。敏感組預設唔揀。</p>
+ ${EXPORT_GROUPS.map((g,gi)=>{let ks=g[1].filter(k=>localStorage[k]);let bytes=ks.reduce((a,k)=>a+(localStorage[k]||'').length,0);
+  return `<p><label><input type=checkbox class=expGrp value="${gi}" ${gi<5?'checked':''}> <b>${esc(g[0])}</b>（${ks.length} 組，約 ${(bytes/1024).toFixed(1)} KB）</label></p>`}).join('')}
+ <p><button onclick="exportSelected('json')">匯出所選 JSON</button><button onclick="exportSelected('md')">匯出 Markdown 摘要</button><button onclick="show('plan')">加密備份／匯入（同步中心）</button></p>
+ <p id=expMsg></p>
+ <details><summary>全部本機資料清單（${inv.length} 組）</summary><div class=wrap><table><tr><th>資料組</th><th>數量</th><th>大小</th><th>備註</th></tr>
+ ${inv.map(x=>`<tr><td>${esc(x.key)}</td><td>${esc(x.count)}</td><td>${(x.bytes/1024).toFixed(1)} KB</td><td>${x.sensitive?'⚠ 敏感，唔建議分享':'本機'}</td></tr>`).join('')||'<tr><td colspan=4>未有本機資料</td></tr>'}</table></div></details>
+ <p><small>匯出檔含你入嘅紀錄，唔好公開分享；要傳俾另一部裝置，用同步中心加密備份。BYOK 示範只存尾四位，唔會匯出真 key（本來就冇存）。</small></p></div>`}
+function selectedExportData(){let data={};document.querySelectorAll('.expGrp:checked').forEach(c=>{EXPORT_GROUPS[+c.value][1].forEach(k=>{if(localStorage[k]&&!/byok/i.test(k))data[k]=localStorage[k]})});return data}
+function downloadFile(name,text,type){let u=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));let l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),500)}
+function exportSelected(fmt){let data=selectedExportData(),keys=Object.keys(data);
+ if(!keys.length)return alert('未揀任何有資料嘅組');
+ let stamp=new Date().toISOString().slice(0,10);
+ if(fmt=='md'){let lines=['# TechMate HK 本機資料摘要 '+stamp,'','> 本機匯出，唔係即時監測；敏感欄位已排除。',''];
+  keys.forEach(k=>{let v;try{v=JSON.parse(data[k])}catch(e){v=data[k]}
+   lines.push('## '+k,'- '+(Array.isArray(v)?v.length+' 項':'設定一組'));
+   if(Array.isArray(v))v.slice(0,20).forEach(x=>lines.push('- '+String(typeof x=='object'?Object.entries(x).filter(([a])=>!/password|secret|token|key|img/i.test(a)).map(([a,b])=>a+': '+b).join(' · '):x).slice(0,200)))});
+  downloadFile('techmate-summary-'+stamp+'.md',lines.join('\n'),'text/markdown')}
+ else downloadFile('techmate-export-'+stamp+'.json',JSON.stringify({app:'techmate-hk',exported_at:new Date().toISOString(),data},null,2));
+ let m=syncMeta();m.lastExport=Date.now();m.queue=[];m.history.unshift({at:Date.now(),type:'匯出中心 '+fmt});m.history=m.history.slice(0,20);saveSyncMeta(m);
+ if($('expMsg'))$('expMsg').textContent='✅ 已匯出 '+keys.length+' 組（'+fmt.toUpperCase()+'）'}
+/* 保安跟進：帳戶 MFA 登記（唔存密碼）+ 到期清單 + 報告 */
+function secFollowHtml(d){let acc=store('tm_accounts',[]),noMfa=acc.filter(x=>!x.mfa);
+ let soon=[...store('tm_assets',[]).map(x=>({...x,_t:'資產'})),...store('tm_contracts',[]).map(x=>({...x,_t:'合約'}))]
+  .map(x=>({name:x.name||x.title||'-',expiry:x.expiry,d:daysTo(x.expiry),t:x._t})).filter(x=>x.d!==null&&x.d<=30).sort((a,b)=>a.d-b.d);
+ return `<p>帳戶 ${acc.length} 個 · 未開 MFA <b>${noMfa.length}</b> 個${noMfa.length?'：'+esc(noMfa.map(x=>x.name).join('、')):''}</p>
+ <input id=accName placeholder="帳戶/系統名（唔好入密碼）"><label><input id=accMfa type=checkbox> 已開 MFA</label><button onclick="addAccount()">登記帳戶</button>
+ ${acc.map((x,i)=>`<p>${x.mfa?'✅ MFA':'⚠ 未開 MFA'} ${esc(x.name)} <button onclick="toggleMfa(${i})">${x.mfa?'改未開':'標記已開 MFA'}</button><button onclick="delAccount(${i})">刪除</button></p>`).join('')}
+ <h4>30 日內到期 / 已到期（${soon.length}）</h4>
+ ${soon.map(x=>`<p>${x.d<0?'🔴 已到期':'🟡 '+x.d+' 日'} [${esc(x.t)}] ${esc(x.name)} · ${esc(x.expiry)}</p>`).join('')||'<p>未見 30 日內到期</p>'}`}
+function addAccount(){if(!$('accName').value.trim())return alert('填帳戶名');let a=store('tm_accounts',[]);a.push({name:$('accName').value.slice(0,80),mfa:$('accMfa').checked});save('tm_accounts',a);security()}
+function toggleMfa(i){let a=store('tm_accounts',[]);a[i].mfa=!a[i].mfa;save('tm_accounts',a);security()}
+function delAccount(i){let a=store('tm_accounts',[]);a.splice(i,1);save('tm_accounts',a);security()}
+function secReportText(){let d=secData(),st=secStatusFrom(d),acc=store('tm_accounts',[]),base=store('tm_sec_baseline',[]);
+ return ['# TechMate HK 保安報告 '+new Date().toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'})+' HKT','',
+ '> 本機推算，唔係漏洞掃描或保安認證。','',
+ '- 狀態：'+st.level+(st.score===null?'':'（'+st.score+'/100）'),
+ ...st.reasons.map(r=>'- '+r),
+ '- 未修補：'+d.openPatches+' 項（高嚴重 '+d.highPatches+'）',
+ '- 帳戶 MFA：'+acc.filter(x=>x.mfa).length+'/'+acc.length+' 已開',
+ '- 基線自評：'+base.length+'/'+BASELINE.length,
+ '- 備份：'+(d.backupTotal?(d.backupTotal-d.backupFail)+'/'+d.backupTotal+' 成功':'未有紀錄')].join('\n')}
+function exportSecReport(){downloadFile('techmate-security-report.md',secReportText(),'text/markdown')}
+/* PWA 安裝 */
+window._installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._installPrompt=e});
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+async function installPwa(){if(!window._installPrompt)return alert('呢個瀏覽器未提供一撳安裝，跟教學手動加入主畫面');window._installPrompt.prompt();let r=await window._installPrompt.userChoice;window._installPrompt=null;alert(r.outcome=='accepted'?'已接受安裝':'已取消安裝');offline()}
+async function updateSw(){let el=$('swMsg');if(!('serviceWorker' in navigator)){if(el)el.textContent='唔支援 Service Worker';return}
+ try{let reg=await navigator.serviceWorker.getRegistration();if(!reg){if(el)el.textContent='未註冊，重新整理頁面再試';return}
+  await reg.update();if(el)el.textContent='✅ 已檢查更新，有新版會喺下次開啟套用'}catch(e){if(el)el.textContent='檢查失敗，唔影響使用'}}
+/* 分享 */
+async function shareSite(){let url='https://matthewksc1219.github.io/techmate-hk/',data={title:'TechMate HK｜香港資訊科技人員工作平台',text:'香港 IT 人員一站式工作平台：保安警報、資產、Helpdesk、監測、備份同工具箱，紀錄存本機。',url};
+ try{if(navigator.share){await navigator.share(data);return}throw 0}
+ catch(e){try{await navigator.clipboard.writeText(url);if($('shareMsg'))$('shareMsg').textContent='✅ 連結已複製：'+url}
+  catch(e2){if($('shareMsg'))$('shareMsg').textContent=url}}}
+
 applyLang();
 
 show('today');
