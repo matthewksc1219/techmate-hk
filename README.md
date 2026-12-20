@@ -19,3 +19,7 @@
 
 ## 本機試
 `python3 -m http.server 8080`，開 http://localhost:8080
+
+## 授權
+
+MIT License 開源，冇廣告版、免費、任何人都可以用。見 [LICENSE](LICENSE)。
