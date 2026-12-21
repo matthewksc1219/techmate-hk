@@ -1,7 +1,7 @@
 /* TechMate HK service worker: cache app shell only, never live data.
    Bump CACHE on every deployment that changes shell files, so the
    in-app "有新版本" prompt can fire. */
-const CACHE = 'techmate-shell-github-v7';
+const CACHE = 'techmate-shell-github-v8';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', (e) => {

@@ -371,7 +371,7 @@ function settings(){let p=prefs();$('app').innerHTML=`<div class=card><h2>個人
  $('trate').oninput=e=>$('trateV').textContent=e.target.value;$('tpitch').oninput=e=>$('tpitchV').textContent=e.target.value}
 function savePrefs(){save('tm_prefs',{name:$('pn').value,role:$('pr').value,simple:$('ps').checked,font:+$('pf2').value,theme:$('pt').value});applyPrefs();settings();alert('已儲存')}
 function saveTts(){save('tm_tts',{voiceURI:$('tv').value,rate:+$('trate').value,pitch:+$('tpitch').value});refreshVoiceStatus()}
-const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['保安決策 漏洞 ssvc mcp 備份覆蓋 入侵跡象','secdec'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝','offline'],['ai byok key','ai'],['部署 同步 github pages 說明','plan'],['新聞 ai','news'],['招標 政策 資助','gov'],['香港期限 合規 資助核實 關鍵基礎設施 條例 事故通報','hkcomp'],['考試退役 voucher 繼任','exams'],['cpd 規則引擎 證據包 學分','cpd'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc'],['匯出 備份 csv markdown','export'],['分享 share','plan'],['安裝 pwa 主畫面','offline'],['一步一步 開工單 語音 回收站 undo 草稿','step'],['機會雷達 資格就緒 cre ielts 閒置回收 saas 席位 雲端孤兒 慳錢','radar'],['cmdb 依賴 影響分析 孤兒 循環 重大事故 指揮 覆盤 mtta mttr oncall 值班 疲勞 更表 ics','opsloop']];
+const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['保安決策 漏洞 ssvc mcp 備份覆蓋 入侵跡象','secdec'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝 工作包 outbox 待同步','offline'],['ai byok key','ai'],['部署 同步 github pages 說明 合併 唔覆蓋 衝突 byo 雲端同步 drive onedrive','plan'],['新聞 ai','news'],['招標 政策 資助','gov'],['香港期限 合規 資助核實 關鍵基礎設施 條例 事故通報','hkcomp'],['考試退役 voucher 繼任','exams'],['cpd 規則引擎 證據包 學分','cpd'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc'],['匯出 備份 csv markdown','export'],['分享 share','plan'],['安裝 pwa 主畫面','offline'],['一步一步 開工單 語音 回收站 undo 草稿','step'],['機會雷達 資格就緒 cre ielts 閒置回收 saas 席位 雲端孤兒 慳錢','radar'],['cmdb 依賴 影響分析 孤兒 循環 重大事故 指揮 覆盤 mtta mttr oncall 值班 疲勞 更表 ics','opsloop']];
 function globalSearch(){let q=$('gs').value.trim().toLowerCase();if(!q){$('gr').innerHTML='';return}
  let hits=COMMANDS.filter(c=>c[0].includes(q)).map(c=>`<button onclick="show('${c[1]}')">${esc(c[0])}</button>`);
  hits=hits.concat(CASES.map((c,i)=>({c,i})).filter(({c})=>c.join(' ').toLowerCase().includes(q)).slice(0,5).map(({c})=>`<button onclick="show('cases')">案例：${esc(c[0])} ${esc(c[1])}</button>`));
@@ -576,7 +576,7 @@ function offline(){let sw='serviceWorker' in navigator;
  <p style="font-size:22px"><b>${navigator.onLine?'🟢 現時有網絡':'🔴 現時離線'}</b></p>
  <p>Service Worker：${sw?(window._swStatus||'支援，註冊結果待確認'):'呢個瀏覽器唔支援'} · 只快取 app shell（首頁/manifest/圖示），<b>唔快取即時數據</b>；離線時警報、職位、天氣等即時數據用唔到，本機紀錄（localStorage + IndexedDB 鏡像）照用。</p>
  <p><b>真推送未接通</b>：提醒只喺開住平台時睇到，唔會主動彈通知。本機儲存，資料只喺呢部裝置。</p>
- <h3>資料耐久（持久儲存 + IndexedDB）</h3><div data-dur>檢查緊儲存狀態…</div><p><button onclick="requestPersist()">申請持久儲存</button><button onclick="idbMirrorAll().then(()=>refreshDurability())">立即鏡像去 IndexedDB</button><button onclick="idbRestoreBtn()">由 IndexedDB 還原欠缺</button><button onclick="show('plan')">去備份匯出</button></p><p><small>IndexedDB 係同一裝置、同一瀏覽器入面嘅第二份，唔係異地備份：清除網站資料通常兩份一齊刪，換裝置亦唔會跟過去。真正備份要匯出檔案，存去另一處（例如雲端硬碟/另一部裝置）。</small></p> <h3>安裝教學（PWA）</h3>
+ <h3>資料耐久（持久儲存 + IndexedDB）</h3><div data-dur>檢查緊儲存狀態…</div><p><button onclick="requestPersist()">申請持久儲存</button><button onclick="idbMirrorAll().then(()=>refreshDurability())">立即鏡像去 IndexedDB</button><button onclick="idbRestoreBtn()">由 IndexedDB 還原欠缺</button><button onclick="show('plan')">去備份匯出</button></p><p><small>IndexedDB 係同一裝置、同一瀏覽器入面嘅第二份，唔係異地備份：清除網站資料通常兩份一齊刪，換裝置亦唔會跟過去。真正備份要匯出檔案，存去另一處（例如雲端硬碟/另一部裝置）。</small></p> ${offpackHtml()}<h3>安裝教學（PWA）</h3>
  <p>而家狀態：${isStandalone()?'✅ 已用安裝版（主畫面圖示）開啟':'🌐 用瀏覽器開啟，未安裝或未用圖示開'}${window._installPrompt?' · <button onclick="installPwa()">立即安裝</button>':' · 呢個瀏覽器未提供一撳安裝，跟下面步驟手動加'}</p>
  <details><summary><b>iPad / iPhone（Safari）</b></summary><ol><li>用 Safari 開呢頁（唔好用其他 App 內置瀏覽器）。</li><li>撳工具列「分享」圖示（方框加箭咀）。</li><li>向下拉揀「加入主畫面」，名稱保留 TechMate HK，撳「加入」。</li><li>之後由主畫面圖示開，全螢幕顯示。</li></ol></details>
  <details><summary><b>Android（Chrome）</b></summary><ol><li>撳右上角「⋮」選單。</li><li>揀「安裝應用程式」或「加入主畫面」。</li><li>確認安裝，主畫面會出現圖示。</li></ol></details>
@@ -641,7 +641,7 @@ function planPage(){$('app').innerHTML=`<div class=card><h2>部署 / 同步說�
 <button onclick="retrySync()">失敗重試／立即匯出</button>
 <button onclick="encExport()">加密備份匯出</button>
 <label>加密備份匯入 <input type=file accept=".json" onchange="encImport(this)"></label>
-<h4>版本歷史</h4>${syncMeta().history.map(h=>'<p>'+new Date(h.at).toLocaleString('zh-HK')+' '+esc(h.type)+'</p>').join('')||'未有'}</div>
+${syncExtraHtml()}<h4>版本歷史</h4>${syncMeta().history.map(h=>'<p>'+new Date(h.at).toLocaleString('zh-HK')+' '+esc(h.type)+'</p>').join('')||'未有'}</div>
 <button onclick="exportLocal()">匯出本機資料 JSON</button>
 <label>匯入 JSON <input type=file accept=".json" onchange="importLocal(this)"></label>
 <p id=syncmsg></p></div>`;refreshDurability()}
@@ -653,7 +653,7 @@ function syncLight(){let m=syncMeta(),bi=backupInfo(m);let c=!navigator.onLine?'
 function queueChange(label){let m=syncMeta();m.queue=(m.queue||[]).filter(x=>x.label!=label);m.queue.push({label,at:Date.now()});m.queue=m.queue.slice(-100);saveSyncMeta(m)}
 function retrySync(){if(!navigator.onLine){alert('仍然離線，稍後再試');return}exportLocal()}
 async function encExport(){let pw=prompt('設定備份密碼（至少8位，唔好唔記得）');if(!pw||pw.length<8)return alert('密碼太短');
- let data={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm'))data[k]=localStorage[k]}
+ let data={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm')&&k!='tm_preimport')data[k]=localStorage[k]}
  let enc=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  let km=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
  let key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']);
@@ -668,12 +668,9 @@ async function encImport(inp){let f=inp.files[0];if(!f)return;try{let j=JSON.par
  let key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:dec(j.salt),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
  let pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:dec(j.iv)},key,dec(j.ct));
  let data=JSON.parse(new TextDecoder().decode(pt));applyImport(data,'加密匯入')}catch(e){alert('解密失敗，密碼或檔案唔正確')}}
-function applyImport(data,type){let conflicts=Object.keys(data).filter(k=>localStorage[k]&&localStorage[k]!=data[k]);
- if(conflicts.length&&!confirm('有 '+conflicts.length+' 項同本機唔同。\n確定＝用匯入版覆寫\n取消＝保留本機版')){alert('保留本機版，冇匯入');return}
- Object.entries(data).forEach(([k,v])=>{if(k.startsWith('tm'))localStorage[k]=v});idbMirrorAll();
- let m=syncMeta();m.lastImport=Date.now();m.history.unshift({at:Date.now(),type:type||'匯入'});m.history=m.history.slice(0,20);saveSyncMeta(m);alert('匯入完成');location.reload()}
+function applyImport(data,type){mergePreview(data,type)}
 
-function exportLocal(){let data={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm'))data[k]=localStorage[k]}let u=URL.createObjectURL(new Blob([JSON.stringify({app:'techmate-hk',exported_at:new Date().toISOString(),data},null,2)],{type:'application/json'}));let l=document.createElement('a');l.href=u;l.download='techmate-local-backup.json';l.click();URL.revokeObjectURL(u);let m=syncMeta();m.lastExport=Date.now();m.queue=[];m.history.unshift({at:Date.now(),type:'匯出'});m.history=m.history.slice(0,20);saveSyncMeta(m);refreshBkBar()}
+function exportLocal(){let data={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm')&&k!='tm_preimport')data[k]=localStorage[k]}let u=URL.createObjectURL(new Blob([JSON.stringify({app:'techmate-hk',exported_at:new Date().toISOString(),data},null,2)],{type:'application/json'}));let l=document.createElement('a');l.href=u;l.download='techmate-local-backup.json';l.click();URL.revokeObjectURL(u);let m=syncMeta();m.lastExport=Date.now();m.queue=[];m.history.unshift({at:Date.now(),type:'匯出'});m.history=m.history.slice(0,20);saveSyncMeta(m);refreshBkBar()}
 function importLocal(inp){let f=inp.files[0];if(!f)return;f.text().then(t=>{let j=JSON.parse(t);if(j.app!='techmate-hk')throw 0;applyImport(j.data||{},'匯入')}).catch(()=>alert('檔案唔正確，冇匯入'))}
 
 // === 資產/SLA/健康閉環 (原創, 本機) ===
@@ -990,7 +987,7 @@ function addKb(){if(!$('kbT').value.trim())return alert('填標題');let kb=stor
 function delKb(i){let kb=store('tm_kb',[]);kb.splice(i,1);save('tm_kb',kb);budgetPage()}
 function addSat(){let s=store('tm_sat',[]);s.push({score:+$('satScore').value,note:$('satNote').value,at:new Date().toLocaleDateString('zh-HK')});save('tm_sat',s);budgetPage()}
 /* ===== 五項小步：匯出中心 / 保安跟進 / PWA安裝 / 分享 / 三語擴展 ===== */
-const EXPORT_GROUPS=[['資產與運維',['tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup','tm_cmdb_nodes','tm_cmdb_deps','tm_cmdb_sel','tm_oncall']],['紀錄與任務',['tm','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom','tm_major']],['商業',['tm_quote','tm_contracts','tm_suppliers','tm_budget','tm_idle_seats','tm_idle_res','tm_idle_th']],['保安與學習',['tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams','tm_watch','tm_ssvc','tm_ioc_records','tm_mcp','tm_bkmap','tm_accounts','tm_funding','tm_ci','tm_cpd_acts','tm_cpd_rules','tm_examwatch','tm_certs','tm_examplan','tm_opps','tm_radar_kw','tm_qual','tm_qual_target','tm_qual_docs']],['個人化與同步',['tm_prefs','tm_home','tm_tts','tm_syncmeta']],['相片（較大）',['tm_photos']]];
+const EXPORT_GROUPS=[['資產與運維',['tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup','tm_cmdb_nodes','tm_cmdb_deps','tm_cmdb_sel','tm_oncall']],['紀錄與任務',['tm','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom','tm_major']],['商業',['tm_quote','tm_contracts','tm_suppliers','tm_budget','tm_idle_seats','tm_idle_res','tm_idle_th']],['保安與學習',['tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams','tm_watch','tm_ssvc','tm_ioc_records','tm_mcp','tm_bkmap','tm_accounts','tm_funding','tm_ci','tm_cpd_acts','tm_cpd_rules','tm_examwatch','tm_certs','tm_examplan','tm_opps','tm_radar_kw','tm_qual','tm_qual_target','tm_qual_docs']],['個人化與同步',['tm_prefs','tm_home','tm_tts','tm_syncmeta','tm_outbox','tm_offpack','tm_byo']],['相片（較大）',['tm_photos']]];
 function exportInventory(){let keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm'))keys.push(k)}
  return keys.map(k=>{let v=localStorage[k]||'';let n='';try{let j=JSON.parse(v);n=Array.isArray(j)?j.length+' 項':typeof j=='object'?'設定':''}catch(e){}
   return{key:k,bytes:new Blob([v]).size,count:n,sensitive:/byok|key|secret|password/i.test(k)}}).sort((a,b)=>b.bytes-a.bytes)}
@@ -1941,6 +1938,118 @@ return `<tr><td>${dt}</td><td>${dow}</td>
 </table></div>
 </details>`}
 
+
+
+/* ===== 第7批：離線工作包+outbox / 同步合併唔覆蓋 / BYO雲端同步設計（唔接帳戶） =====
+   原則：離線快照標時間、48小時降級；outbox 連線後逐項預覽先套用、永不自動；
+   匯入預設保留本機，逐組揀先郁；BYO 只做設計+本機資料夾手動流程，唔接帳戶、唔存token。 */
+function offpackMake(src,now){now=now||Date.now();src=src||{};
+ let pick=(a,f,n)=> (Array.isArray(a)?a:[]).slice(0,n||10).map(f).filter(Boolean);
+ return {at:now,device:(syncMeta().device||'未命名裝置'),
+  counts:{assets:(src.assets||[]).length,reminders:(src.reminders||[]).filter(x=>!x.done).length,
+   sla:(src.sla||[]).filter(x=>!x.done).length,records:(src.records||[]).length,team:(src.team||[]).filter(x=>!x.done).length},
+  assets:pick(src.assets,x=>x.id+' '+x.name+'（'+(x.loc||'未填位置')+'）'),
+  reminders:pick((src.reminders||[]).filter(x=>!x.done),x=>(x.date||'')+' '+x.title),
+  sla:pick((src.sla||[]).filter(x=>!x.done),x=>(x.pri||'')+' '+x.title),
+  records:pick(src.records,x=>String(x).slice(0,80))}}
+function offpackAge(pack,now){if(!pack||!pack.at)return{hours:null,stale:true,label:'未有工作包'};
+ let h=((now||Date.now())-pack.at)/36e5;return{hours:Math.round(h*10)/10,stale:h>48,
+  label:h<1?'啱啱整':h<48?'約 '+Math.round(h)+' 小時前':'⚠ 已過 48 小時（約 '+Math.round(h/24*10)/10+' 日），內容可能過時，降級參考'}}
+function genOffpack(){let pack=offpackMake({assets:store('tm_assets',[]),reminders:store('tm_reminders',[]),
+ sla:store('tm_sla',[]),records:store('tm',[]),team:store('tm_team',[])});save('tm_offpack',pack);offline();
+ alert('離線工作包已整好（'+new Date(pack.at).toLocaleString('zh-HK')+'）。48 小時後會標過時。')}
+function outboxAll(){return store('tm_outbox',[])}
+function outboxAdd(list,item,now){let it={id:'OB'+(now||Date.now()).toString(36)+Math.floor(Math.random()*999),
+ type:item.type||'紀錄',title:String(item.title||'').trim().slice(0,160),detail:String(item.detail||'').trim().slice(0,500),
+ at:now||Date.now(),status:'待套用'};if(!it.title)return{list,added:null};return{list:[it,...list].slice(0,100),added:it}}
+function addOutbox(){let r=outboxAdd(outboxAll(),{type:$('obType').value,title:$('obTitle').value,detail:$('obDetail').value});
+ if(!r.added)return alert('填標題先入 outbox');save('tm_outbox',r.list);offline()}
+function outboxApply(list,id,now){let i=list.findIndex(x=>x.id==id);if(i<0)return{list,applied:null};
+ let it=list[i];if(it.status!='待套用')return{list,applied:null};
+ let next=list.slice();next[i]={...it,status:'已套用',appliedAt:now||Date.now()};return{list:next,applied:next[i]}}
+function applyOutbox(id){let it=outboxAll().find(x=>x.id==id);if(!it)return;
+ if(!confirm('預覽套用呢項？\n類型：'+it.type+'\n標題：'+it.title+(it.detail?'\n內容：'+it.detail:'')+'\n\n確定先寫入'+(it.type=='提醒'?'提醒清單':'基本紀錄')+'，唔會自動套用其他項。'))return;
+ let r=outboxApply(outboxAll(),id);if(!r.applied)return alert('呢項已套用或搵唔到');
+ if(it.type=='提醒'){let rem=store('tm_reminders',[]);rem.push({title:it.title,date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Hong_Kong'}),time:'09:00',repeat:'不重複',advance:0,done:false});save('tm_reminders',rem)}
+ else{let rec=store('tm',[]);rec.push(it.title+(it.detail?'：'+it.detail:''));save('tm',rec)}
+ save('tm_outbox',r.list);offline();alert('已套用一項：'+it.title)}
+function delOutbox(id){if(!confirm('刪除呢項 outbox？未套用嘅內容會唔見。'))return;
+ save('tm_outbox',outboxAll().filter(x=>x.id!=id));offline()}
+function clearAppliedOutbox(){save('tm_outbox',outboxAll().filter(x=>x.status=='待套用'));offline()}
+function offpackHtml(){let pack=store('tm_offpack',null),age=offpackAge(pack),ob=outboxAll(),pend=ob.filter(x=>x.status=='待套用');
+ return `<h3>離線工作包＋Outbox（待同步）</h3>
+ <p>結論：工作包 ${pack?esc(age.label)+'（'+new Date(pack.at).toLocaleString('zh-HK')+'，'+esc(pack.device)+'）':'未整'} · Outbox 待套用 <b>${pend.length}</b> 項${navigator.onLine&&pend.length?' · 🟢 而家有網絡，逐項預覽先套用（唔會自動）':''}</p>
+ <p><button onclick="genOffpack()">整／更新離線工作包</button></p>
+ ${pack?`<details ${age.stale?'':'open'}><summary><b>工作包內容（快照，唔係即時）</b>：資產 ${pack.counts.assets} · 未完成提醒 ${pack.counts.reminders} · 未完成工單 ${pack.counts.sla} · 紀錄 ${pack.counts.records}</summary>
+ <p><b>資產（頭10）</b><br>${pack.assets.map(esc).join('<br>')||'無'}</p>
+ <p><b>提醒</b><br>${pack.reminders.map(esc).join('<br>')||'無'}</p>
+ <p><b>工單</b><br>${pack.sla.map(esc).join('<br>')||'無'}</p>
+ <p><b>紀錄（頭10）</b><br>${pack.records.map(esc).join('<br>')||'無'}</p>
+ <p><small>快照只存摘要文字，唔包相片/密碼；過 48 小時自動降級標過時，出門前更新一次最穩陣。</small></p></details>`:'<p><small>出門/入機房前撳一次整工作包，離線都睇到資產、提醒、工單摘要。</small></p>'}
+ <h4>Outbox：離線先記低，連線後逐項套用</h4>
+ <select id=obType aria-label="outbox類型"><option>紀錄</option><option>提醒</option></select>
+ <input id=obTitle placeholder="標題（例：機房巡查完成）" style="width:min(320px,90%)">
+ <input id=obDetail placeholder="補充（可留空）" style="width:min(320px,90%)">
+ <button onclick="addOutbox()">入 Outbox</button>
+ ${ob.map(x=>`<p>${x.status=='待套用'?'🟡':'✅'} [${esc(x.type)}] ${esc(x.title)}${x.detail?' — '+esc(x.detail):''}<br><small>${new Date(x.at).toLocaleString('zh-HK')} · ${esc(x.status)}${x.appliedAt?' '+new Date(x.appliedAt).toLocaleString('zh-HK'):''}</small>
+ ${x.status=='待套用'?`<button onclick="applyOutbox('${x.id}')">預覽套用</button>`:''}<button onclick="delOutbox('${x.id}')">刪除</button></p>`).join('')||'<p>Outbox 係空嘅。</p>'}
+ ${ob.some(x=>x.status=='已套用')?'<button onclick="clearAppliedOutbox()">清走已套用</button>':''}
+ <p><small>Outbox 只存本機（跟 IndexedDB 鏡像）；套用前逐項預覽確認，永不自動寫入、永不自動上傳。</small></p>`}
+/* --- 合併唔覆蓋 --- */
+function mergeClassify(localRaw,impRaw){if(impRaw==null)return'same';if(localRaw==null)return'new';
+ if(localRaw===impRaw)return'same';let a,b;try{a=JSON.parse(localRaw);b=JSON.parse(impRaw)}catch(e){return'conflict'}
+ return (Array.isArray(a)&&Array.isArray(b))?'list':'conflict'}
+function mergeLists(a,b){let seen=new Set(),out=[];
+ let keyOf=x=>(x&&typeof x=='object'&&x.id!=null)?'id:'+x.id:'j:'+JSON.stringify(x);
+ [...(a||[]),...(b||[])].forEach(x=>{let k=keyOf(x);if(!seen.has(k)){seen.add(k);out.push(x)}});return out}
+function mergePlan(data,local){return Object.keys(data||{}).filter(k=>k.startsWith('tm')&&!/byok/i.test(k))
+ .map(k=>({key:k,kind:mergeClassify(local?local[k]:null,data[k])}))}
+let _mergeData=null,_mergeType='';
+function mergePreview(data,type){_mergeData=data;_mergeType=type||'匯入';
+ let local={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);local[k]=localStorage[k]}
+ let plan=mergePlan(data,local),conf=plan.filter(x=>x.kind=='conflict'||x.kind=='list'),news=plan.filter(x=>x.kind=='new'),same=plan.filter(x=>x.kind=='same');
+ if(!conf.length&&!news.length){alert('匯入檔同本機完全一樣，唔使合併。');return}
+ let cnt=raw=>{try{let v=JSON.parse(raw);return Array.isArray(v)?v.length+' 項':Math.round(raw.length/102.4)/10+' KB'}catch(e){return Math.round(String(raw).length/102.4)/10+' KB'}};
+ $('app').innerHTML=`<div class=card><h2>合併預覽（唔覆蓋）</h2>
+ <p>結論：新增 ${news.length} 組 · 有分別 ${conf.length} 組 · 一樣 ${same.length} 組。<b>預設全部保留本機版</b>，你逐組揀先會郁；套用前會自動存一份匯入前快照，可還原。</p>
+ ${news.map(x=>`<p>🆕 ${esc(x.key)}（本機冇，匯入 ${cnt(data[x.key])}）<label><input type=checkbox class=mgNew value="${esc(x.key)}" checked> 加入本機</label></p>`).join('')}
+ ${conf.map(x=>`<p>⚠ ${esc(x.key)}：本機 ${cnt(localStorage[x.key])} vs 匯入 ${cnt(data[x.key])}<br>
+ <label><input type=radio name="mg_${esc(x.key)}" value=keep checked> 保留本機</label>
+ ${x.kind=='list'?`<label><input type=radio name="mg_${esc(x.key)}" value=merge> 合併清單（兩邊都保留，相同 id/內容去重）</label>`:''}
+ <label><input type=radio name="mg_${esc(x.key)}" value=take> 用匯入版取代</label></p>`).join('')}
+ <p><button onclick="mergeApply()">套用揀咗嘅合併</button><button onclick="show('plan')">取消，唔匯入</button></p>
+ <p><small>刪除紀錄（tombstone）：回收站（tm_trash）合併時兩邊都保留，刪咗嘅唔會因為匯入舊檔自動復活——要復原去回收站撳。敏感組（BYOK）永不匯入。</small></p></div>`}
+function mergeApply(){if(!_mergeData)return;let data=_mergeData;
+ let snap={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm'))snap[k]=localStorage[k]}
+ let snapRaw=JSON.stringify({at:Date.now(),data:snap});if(snapRaw.length<1500000){try{localStorage.tm_preimport=snapRaw}catch(e){}}else alert('資料較大，今次冇存匯入前快照；建議先匯出備份再合併。')
+ let done={added:0,merged:0,taken:0,kept:0};
+ document.querySelectorAll('.mgNew:checked').forEach(c=>{localStorage[c.value]=data[c.value];done.added++});
+ mergePlan(data,snap).filter(x=>x.kind=='conflict'||x.kind=='list').forEach(x=>{
+  let sel=document.querySelector('input[name="mg_'+x.key+'"]:checked'),v=sel?sel.value:'keep';
+  if(v=='take'){localStorage[x.key]=data[x.key];done.taken++}
+  else if(v=='merge'){let a,b;try{a=JSON.parse(snap[x.key]||'[]');b=JSON.parse(data[x.key]||'[]')}catch(e){a=[];b=[]}
+   localStorage[x.key]=JSON.stringify(mergeLists(a,b));done.merged++}
+  else done.kept++});
+ idbMirrorAll();let m=syncMeta();m.lastImport=Date.now();
+ m.history.unshift({at:Date.now(),type:_mergeType+'合併（新增'+done.added+'/合併'+done.merged+'/取代'+done.taken+'/保留'+done.kept+'）'});
+ m.history=m.history.slice(0,20);saveSyncMeta(m);_mergeData=null;
+ alert('合併完成：新增 '+done.added+'、合併清單 '+done.merged+'、取代 '+done.taken+'、保留本機 '+done.kept+'。匯入前快照已存，可喺同步中心還原。');
+ location.reload()}
+function restorePreimport(){let s=store('tm_preimport',null);if(!s||!s.data)return alert('未有匯入前快照');
+ if(!confirm('還原到 '+new Date(s.at).toLocaleString('zh-HK')+' 匯入前狀態？而家嘅資料會被快照取代。'))return;
+ Object.keys(localStorage).filter(k=>k.startsWith('tm')&&k!='tm_preimport').forEach(k=>localStorage.removeItem(k));
+ Object.entries(s.data).forEach(([k,v])=>localStorage[k]=v);idbMirrorAll();alert('已還原匯入前快照');location.reload()}
+/* --- BYO 雲端同步設計（唔接帳戶） --- */
+function syncExtraHtml(){let pre=store('tm_preimport',null),byo=store('tm_byo',{folder:'',note:''});
+ return `<details><summary><b>合併唔覆蓋＋BYO 雲端同步設計</b></summary>
+ <p>匯入（普通/加密）而家行合併預覽：預設保留本機，清單可兩邊合併去重，逐組揀先取代；套用前自動存匯入前快照${pre?'（'+new Date(pre.at).toLocaleString('zh-HK')+'） <button onclick="restorePreimport()">還原匯入前快照</button>':'（未有）'}。</p>
+ <p><b>BYO（自備雲端）設計，未接通、唔接帳戶：</b>而家可用流程係「加密備份匯出 → 自己放去 Google Drive／OneDrive／同步資料夾 → 另一部裝置匯入合併」。密碼只喺你手，檔案加密先離開裝置，平台唔存 token、唔知你帳戶。</p>
+ <label>我嘅同步資料夾/位置備註 <input id=byoFolder placeholder="例：OneDrive/TechMate" value="${esc(byo.folder||'')}" style="width:min(280px,90%)"></label>
+ <button onclick="save('tm_byo',{folder:document.getElementById('byoFolder').value.slice(0,120)});planPage()">儲存備註（只存本機）</button>
+ <ol><li>裝置 A：撳上面「加密備份匯出」，檔案放去你嘅同步資料夾。</li>
+ <li>裝置 B：等雲端同步完，撳「加密備份匯入」，入密碼。</li>
+ <li>合併預覽逐組揀，預設保留本機，唔會靜靜覆蓋。</li></ol>
+ <p><small>日後真自動同步（Drive/OneDrive app-folder OAuth、端到端加密先上傳、token 只存裝置）要 Matthew 一次授權先接，呢版<b>冇接任何帳戶、冇上傳</b>。</small></p></details>`}
 
 trashAll(); /* 開站清走過30日回收站 */
 
