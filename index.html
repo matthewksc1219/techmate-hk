@@ -41,7 +41,7 @@ async function api(k){const snap={data:null,source_status:"snapshot（官方來�
 const meta=j=>`<p><small>來源：${esc(j.source)} · ${esc(j.source_status)} · ${esc(j.generated_at)}</small></p>`;
 async function loadWeather(){const d=$('dist').value,j=await api("weather?district="+encodeURIComponent(d)),w=j.data||{};$('w').textContent=w.temperature?`${d} ${w.temperature.value}°C · 濕度 ${w.humidity?.value??"-"}%`:`${d} 天氣快照`;const wb=$('wwarn');if(w.warning){wb.textContent="⚠ "+w.warning;wb.hidden=false}else{wb.textContent="";wb.hidden=true}}
 $('dist').onchange=loadWeather;loadWeather();
-const NAVCATS=[['今日',[['today','今日要知'],['brief','晨報'],['reminders','提醒/行事曆'],['dashboard','儀表板牆'],['records','紀錄'],['step','一步一步開工單/回收站']]],['資訊',[['alerts','警報'],['kev','KEV'],['jobs','職位'],['learn','每日學習'],['news','IT新聞/AI'],['gov','政府招標/政策']]],['運維管理',[['assets','資產總表'],['cases','Helpdesk案例'],['monitor','監測'],['backup','備份狀態'],['security','保安中心'],['team','團隊'],['wifi','WiFi熱圖'],['virt','虛擬化計算'],['diagram','網絡圖'],['opsplus','資產/SLA/健康閉環'],['emergency','緊急/排查嚮導'],['opsreg','事件/項目/值班/變更'],['labels','QR標籤/掃描'],['photos','相片記錄'],['rack','機櫃U位'],['ipnet','IP/埠位/線纜'],['mdm','MDM裝置']]],['進修',[['cpd','CPD/學習路線'],['exams','專業考試']]],['商業',[['quote','報價'],['contracts','合約/供應商/採購'],['reports','報告中心'],['budget','預算/知識庫/滿意度']]],['工具/設定',[['tools','工具箱'],['ai','AI/BYOK示範'],['plan','部署/同步說明'],['offline','離線/PWA'],['settings','個人化設定'],['directory','工具/軟件目錄'],['calc','RAID/UPS/EOL/CVE'],['linux','Linux專區'],['cloudmgmt','雲端管理'],['export','匯出中心']]]];
+const NAVCATS=[['今日',[['today','今日要知'],['brief','晨報'],['reminders','提醒/行事曆'],['dashboard','儀表板牆'],['records','紀錄'],['step','一步一步開工單/回收站']]],['資訊',[['alerts','警報'],['kev','KEV'],['jobs','職位'],['learn','每日學習'],['news','IT新聞/AI'],['gov','政府招標/政策']]],['運維管理',[['assets','資產總表'],['cases','Helpdesk案例'],['monitor','監測'],['backup','備份狀態'],['security','保安中心'],['secdec','保安決策'],['team','團隊'],['wifi','WiFi熱圖'],['virt','虛擬化計算'],['diagram','網絡圖'],['opsplus','資產/SLA/健康閉環'],['emergency','緊急/排查嚮導'],['opsreg','事件/項目/值班/變更'],['labels','QR標籤/掃描'],['photos','相片記錄'],['rack','機櫃U位'],['ipnet','IP/埠位/線纜'],['mdm','MDM裝置']]],['進修',[['cpd','CPD/學習路線'],['exams','專業考試']]],['商業',[['quote','報價'],['contracts','合約/供應商/採購'],['reports','報告中心'],['budget','預算/知識庫/滿意度']]],['工具/設定',[['tools','工具箱'],['ai','AI/BYOK示範'],['plan','部署/同步說明'],['offline','離線/PWA'],['settings','個人化設定'],['directory','工具/軟件目錄'],['calc','RAID/UPS/EOL/CVE'],['linux','Linux專區'],['cloudmgmt','雲端管理'],['export','匯出中心']]]];
 const TABS=NAVCATS.flatMap(c=>c[1]);
 $('nav').innerHTML=NAVCATS.map(c=>`<div class=navcat><b>${c[0]}</b>${c[1].map(t=>`<button data-tab="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join('')}</div>`).join('');
 async function show(k){setTimeout(()=>{if(typeof restoreDrafts=='function')restoreDrafts()},0);if(window._dashTimer){clearInterval(window._dashTimer);window._dashTimer=null}document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==k));
@@ -50,7 +50,7 @@ async function show(k){setTimeout(()=>{if(typeof restoreDrafts=='function')resto
   if(k=='kev')h+=(j.data||[]).map(x=>`<div class=card><b>${esc(x.cveID)}</b> ${esc(x.vendorProject)} ${esc(x.product)}<p>${esc(x.vulnerabilityName)} · 加入 ${esc(x.dateAdded)} · 到期 ${esc(x.dueDate)}</p></div>`).join('')||'<div class=card>暫無</div>';
   if(k=='jobs'){const d=j.data||{};h+=`<div class=card>政府職位 ${d.total??"-"}，IT 相關 ${d.it_count??"-"}（申請只去官方 G.F.340）</div>`+(d.items||[]).map(x=>`<div class=card><b>${esc(x.title)}</b><p>${esc(x.dept)} 截止 ${esc(x.closing)}</p><a href="${esc(x.link)}" target=_blank rel=noopener>官方詳情</a></div>`).join('')}
   $('app').innerHTML=h;return}
- if(k=='export')return exportPage();if(k=='labels')return labelsPage();if(k=='photos')return photosPage();if(k=='rack')return rackPage();if(k=='ipnet')return ipnetPage();if(k=='mdm')return mdmPage();if(k=='linux')return linuxPage();if(k=='cloudmgmt')return cloudPage();if(k=='budget')return budgetPage();if(k=='news')return newsPage();if(k=='gov')return govPage();if(k=='cpd')return cpdPage();if(k=='exams')return examsPage();if(k=='emergency')return emergencyPage();if(k=='opsreg')return opsReg();if(k=='directory')return directoryPage();if(k=='calc')return calcPage();if(k=='security')return security(); if(k=='dashboard')return dashboard(); if(k=='offline')return offline(); if(k=='ai')return aiPage(); if(k=='plan')return planPage(); if(k=='reminders')return reminders(); if(k=='reports')return reports(); if(k=='contracts')return contracts(); if(k=='wifi')return wifi(); if(k=='virt')return virt(); if(k=='diagram')return diagram(); if(k=='settings')return settings(); if(k=='quote')return quote(); if(k=='tools')return tools(); if(k=='opsplus')return opsPlus();if(k=='assets')return assets(); if(k=='cases')return cases(); if(k=='learn')return learn(); if(k=='monitor')return monitor(); if(k=='backup')return backup(); if(k=='team')return team();
+ if(k=='export')return exportPage();if(k=='labels')return labelsPage();if(k=='photos')return photosPage();if(k=='rack')return rackPage();if(k=='ipnet')return ipnetPage();if(k=='mdm')return mdmPage();if(k=='linux')return linuxPage();if(k=='cloudmgmt')return cloudPage();if(k=='budget')return budgetPage();if(k=='news')return newsPage();if(k=='gov')return govPage();if(k=='cpd')return cpdPage();if(k=='exams')return examsPage();if(k=='emergency')return emergencyPage();if(k=='opsreg')return opsReg();if(k=='directory')return directoryPage();if(k=='calc')return calcPage();if(k=='secdec')return secDecPage();if(k=='security')return security(); if(k=='dashboard')return dashboard(); if(k=='offline')return offline(); if(k=='ai')return aiPage(); if(k=='plan')return planPage(); if(k=='reminders')return reminders(); if(k=='reports')return reports(); if(k=='contracts')return contracts(); if(k=='wifi')return wifi(); if(k=='virt')return virt(); if(k=='diagram')return diagram(); if(k=='settings')return settings(); if(k=='quote')return quote(); if(k=='tools')return tools(); if(k=='opsplus')return opsPlus();if(k=='assets')return assets(); if(k=='cases')return cases(); if(k=='learn')return learn(); if(k=='monitor')return monitor(); if(k=='backup')return backup(); if(k=='team')return team();
  if(k=='step')return stepPage();
  if(k=='today')return todayPage();
  if(k=='brief')return briefPage();
@@ -371,7 +371,7 @@ function settings(){let p=prefs();$('app').innerHTML=`<div class=card><h2>個人
  $('trate').oninput=e=>$('trateV').textContent=e.target.value;$('tpitch').oninput=e=>$('tpitchV').textContent=e.target.value}
 function savePrefs(){save('tm_prefs',{name:$('pn').value,role:$('pr').value,simple:$('ps').checked,font:+$('pf2').value,theme:$('pt').value});applyPrefs();settings();alert('已儲存')}
 function saveTts(){save('tm_tts',{voiceURI:$('tv').value,rate:+$('trate').value,pitch:+$('tpitch').value});refreshVoiceStatus()}
-const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝','offline'],['ai byok key','ai'],['部署 同步 github pages 說明','plan'],['新聞 ai','news'],['招標 政策 資助','gov'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc'],['匯出 備份 csv markdown','export'],['分享 share','plan'],['安裝 pwa 主畫面','offline'],['一步一步 開工單 語音 回收站 undo 草稿','step']];
+const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['保安決策 漏洞 ssvc mcp 備份覆蓋 入侵跡象','secdec'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝','offline'],['ai byok key','ai'],['部署 同步 github pages 說明','plan'],['新聞 ai','news'],['招標 政策 資助','gov'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc'],['匯出 備份 csv markdown','export'],['分享 share','plan'],['安裝 pwa 主畫面','offline'],['一步一步 開工單 語音 回收站 undo 草稿','step']];
 function globalSearch(){let q=$('gs').value.trim().toLowerCase();if(!q){$('gr').innerHTML='';return}
  let hits=COMMANDS.filter(c=>c[0].includes(q)).map(c=>`<button onclick="show('${c[1]}')">${esc(c[0])}</button>`);
  hits=hits.concat(CASES.map((c,i)=>({c,i})).filter(({c})=>c.join(' ').toLowerCase().includes(q)).slice(0,5).map(({c})=>`<button onclick="show('cases')">案例：${esc(c[0])} ${esc(c[1])}</button>`));
@@ -864,7 +864,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshBk
 
 /* ===== 補齊批次：三語 / QR / 相片 / 機櫃 / IP埠位線纜 / MDM / Linux / 雲端管理 / 預算知識庫滿意度 ===== */
 const LANGCAT={'今日':['今日','今日','Today'],'資訊':['資訊','资讯','Info'],'運維管理':['運維管理','运维管理','Operations'],'進修':['進修','进修','Learning'],'商業':['商業','商业','Business'],'工具/設定':['工具/設定','工具/设置','Tools/Settings']};
-const LANGTAB={today:['今日要知','今日要知','Today'],brief:['晨報','晨报','Morning brief'],reminders:['提醒/行事曆','提醒/日历','Reminders'],dashboard:['儀表板牆','仪表板墙','Dashboard'],records:['紀錄','记录','Records'],step:['一步一步開工單/回收站','一步一步开工单/回收站','Step-by-step ticket / Recycle bin'],alerts:['警報','警报','Alerts'],kev:['KEV','KEV','KEV'],jobs:['職位','职位','Jobs'],learn:['每日學習','每日学习','Daily learning'],news:['IT新聞/AI','IT新闻/AI','IT News/AI'],gov:['政府招標/政策','政府招标/政策','Gov tenders/policy'],assets:['資產總表','资产总表','Assets'],cases:['Helpdesk案例','Helpdesk案例','Helpdesk cases'],monitor:['監測','监测','Monitoring'],backup:['備份狀態','备份状态','Backup'],security:['保安中心','保安中心','Security'],team:['團隊','团队','Team'],wifi:['WiFi熱圖','WiFi热图','WiFi heatmap'],virt:['虛擬化計算','虚拟化计算','Virtualisation'],diagram:['網絡圖','网络图','Network diagram'],opsplus:['資產/SLA/健康閉環','资产/SLA/健康闭环','Asset/SLA/Health'],emergency:['緊急/排查嚮導','紧急/排查向导','Emergency guide'],opsreg:['事件/項目/值班/變更','事件/项目/值班/变更','Incidents/Projects'],labels:['QR標籤/掃描','QR标签/扫描','QR labels/scan'],photos:['相片記錄','相片记录','Photo records'],rack:['機櫃U位','机柜U位','Rack U map'],ipnet:['IP/埠位/線纜','IP/端口/线缆','IP/Ports/Cables'],mdm:['MDM裝置','MDM设备','MDM devices'],cpd:['CPD/學習路線','CPD/学习路线','CPD/Roadmaps'],exams:['專業考試','专业考试','Exams'],quote:['報價','报价','Quotation'],contracts:['合約/供應商/採購','合同/供应商/采购','Contracts'],reports:['報告中心','报告中心','Reports'],budget:['預算/知識庫/滿意度','预算/知识库/满意度','Budget/KB/Satisfaction'],tools:['工具箱','工具箱','Toolbox'],ai:['AI/BYOK示範','AI/BYOK示范','AI/BYOK demo'],plan:['部署/同步說明','部署/同步说明','Deploy/Sync'],offline:['離線/PWA','离线/PWA','Offline/PWA'],settings:['個人化設定','个人化设置','Settings'],directory:['工具/軟件目錄','工具/软件目录','Directory'],calc:['RAID/UPS/EOL/CVE','RAID/UPS/EOL/CVE','RAID/UPS/EOL/CVE'],linux:['Linux專區','Linux专区','Linux'],cloudmgmt:['雲端管理','云端管理','Cloud management'],export:['匯出中心','导出中心','Export centre']};
+const LANGTAB={today:['今日要知','今日要知','Today'],brief:['晨報','晨报','Morning brief'],reminders:['提醒/行事曆','提醒/日历','Reminders'],dashboard:['儀表板牆','仪表板墙','Dashboard'],records:['紀錄','记录','Records'],step:['一步一步開工單/回收站','一步一步开工单/回收站','Step-by-step ticket / Recycle bin'],alerts:['警報','警报','Alerts'],kev:['KEV','KEV','KEV'],jobs:['職位','职位','Jobs'],learn:['每日學習','每日学习','Daily learning'],news:['IT新聞/AI','IT新闻/AI','IT News/AI'],gov:['政府招標/政策','政府招标/政策','Gov tenders/policy'],assets:['資產總表','资产总表','Assets'],cases:['Helpdesk案例','Helpdesk案例','Helpdesk cases'],monitor:['監測','监测','Monitoring'],backup:['備份狀態','备份状态','Backup'],security:['保安中心','保安中心','Security'],secdec:['保安決策','保安决策','Security decisions'],team:['團隊','团队','Team'],wifi:['WiFi熱圖','WiFi热图','WiFi heatmap'],virt:['虛擬化計算','虚拟化计算','Virtualisation'],diagram:['網絡圖','网络图','Network diagram'],opsplus:['資產/SLA/健康閉環','资产/SLA/健康闭环','Asset/SLA/Health'],emergency:['緊急/排查嚮導','紧急/排查向导','Emergency guide'],opsreg:['事件/項目/值班/變更','事件/项目/值班/变更','Incidents/Projects'],labels:['QR標籤/掃描','QR标签/扫描','QR labels/scan'],photos:['相片記錄','相片记录','Photo records'],rack:['機櫃U位','机柜U位','Rack U map'],ipnet:['IP/埠位/線纜','IP/端口/线缆','IP/Ports/Cables'],mdm:['MDM裝置','MDM设备','MDM devices'],cpd:['CPD/學習路線','CPD/学习路线','CPD/Roadmaps'],exams:['專業考試','专业考试','Exams'],quote:['報價','报价','Quotation'],contracts:['合約/供應商/採購','合同/供应商/采购','Contracts'],reports:['報告中心','报告中心','Reports'],budget:['預算/知識庫/滿意度','预算/知识库/满意度','Budget/KB/Satisfaction'],tools:['工具箱','工具箱','Toolbox'],ai:['AI/BYOK示範','AI/BYOK示范','AI/BYOK demo'],plan:['部署/同步說明','部署/同步说明','Deploy/Sync'],offline:['離線/PWA','离线/PWA','Offline/PWA'],settings:['個人化設定','个人化设置','Settings'],directory:['工具/軟件目錄','工具/软件目录','Directory'],calc:['RAID/UPS/EOL/CVE','RAID/UPS/EOL/CVE','RAID/UPS/EOL/CVE'],linux:['Linux專區','Linux专区','Linux'],cloudmgmt:['雲端管理','云端管理','Cloud management'],export:['匯出中心','导出中心','Export centre']};
 function curLang(){return localStorage.tm_lang||'tc'}
 function setLang(l){localStorage.tm_lang=l;idbMirror('tm_lang',l);applyLang()}
 function applyLang(){let l=curLang(),i=l=='sc'?1:l=='en'?2:0;let s=$('langsel');if(s)s.value=l;document.documentElement.lang=l=='sc'?'zh-Hans':l=='en'?'en':'zh-Hant-HK';
@@ -986,7 +986,7 @@ function addKb(){if(!$('kbT').value.trim())return alert('填標題');let kb=stor
 function delKb(i){let kb=store('tm_kb',[]);kb.splice(i,1);save('tm_kb',kb);budgetPage()}
 function addSat(){let s=store('tm_sat',[]);s.push({score:+$('satScore').value,note:$('satNote').value,at:new Date().toLocaleDateString('zh-HK')});save('tm_sat',s);budgetPage()}
 /* ===== 五項小步：匯出中心 / 保安跟進 / PWA安裝 / 分享 / 三語擴展 ===== */
-const EXPORT_GROUPS=[['資產與運維',['tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup']],['紀錄與任務',['tm','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom']],['商業',['tm_quote','tm_contracts','tm_suppliers','tm_budget']],['保安與學習',['tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams']],['個人化與同步',['tm_prefs','tm_home','tm_tts','tm_syncmeta']],['相片（較大）',['tm_photos']]];
+const EXPORT_GROUPS=[['資產與運維',['tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup']],['紀錄與任務',['tm','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom']],['商業',['tm_quote','tm_contracts','tm_suppliers','tm_budget']],['保安與學習',['tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams','tm_watch','tm_ssvc','tm_ioc_records','tm_mcp','tm_bkmap','tm_accounts']],['個人化與同步',['tm_prefs','tm_home','tm_tts','tm_syncmeta']],['相片（較大）',['tm_photos']]];
 function exportInventory(){let keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm'))keys.push(k)}
  return keys.map(k=>{let v=localStorage[k]||'';let n='';try{let j=JSON.parse(v);n=Array.isArray(j)?j.length+' 項':typeof j=='object'?'設定':''}catch(e){}
   return{key:k,bytes:new Blob([v]).size,count:n,sensitive:/byok|key|secret|password/i.test(k)}}).sort((a,b)=>b.bytes-a.bytes)}
@@ -1134,6 +1134,120 @@ function voiceTicket(){let SR=window.SpeechRecognition||window.webkitSpeechRecog
 function voiceConfirm(){let v=($('voiceEdit')?.value||'').trim()||document.querySelector('input[name=voiceAlt]:checked')?.value||'';
  if(!v)return alert('未有內容');stepState.title=v;if($('stTitle'))$('stTitle').value=v;stepCollect();
  $('voiceCard').innerHTML='<p>✅ 已填入標題，檢查啱唔啱先撳下一步。</p>'}
+/* ===== 第3批：漏洞配對+SSVC決策時鐘 / 代理式AI-MCP權限登記 / 身份+SaaS備份覆蓋地圖 =====
+   只借概念原創實現；KEV/EPSS 免費官方 feed 用戶撳掣先查，缺資料誠實標示；
+   SSVC 係參考決策模型，唔係香港法例；登記冊/地圖只做檢查記錄，唔冒充真備份/真監測。 */
+function matchKev(vulns,watch){let kws=(watch||[]).map(w=>String(w||'').trim().toLowerCase()).filter(w=>w.length>=3);
+ return (vulns||[]).filter(v=>{let hay=((v.vendorProject||'')+' '+(v.product||'')+' '+(v.vulnerabilityName||'')).toLowerCase();
+  return kws.some(k=>hay.includes(k))}).map(v=>({cve:v.cveID,vendor:v.vendorProject,product:v.product,name:v.vulnerabilityName,due:v.dueDate,added:v.dateAdded,
+  kw:kws.find(k=>((v.vendorProject||'')+' '+(v.product||'')).toLowerCase().includes(k))||''}))}
+function ssvcOutcome(a){a=a||{};let s=({active:3,poc:2,none:0}[a.exploit]||0)+({open:2,controlled:1,small:0}[a.exposure]||0)+(a.auto=='yes'?1:0)+({high:2,med:1,low:0}[a.impact]||0);
+ if((a.exploit=='active'&&a.exposure=='open')||s>=6)return{level:'Act 即刻處理',days:1,score:s,color:'#dc2626'};
+ if(s>=4)return{level:'Attend 優先跟進',days:7,score:s,color:'#d97706'};
+ return{level:'Track 追蹤',days:30,score:s,color:'#15803d'}}
+function mcpRisk(x){if(!x.enabled)return{level:'已停用',color:'#6b7280'};
+ if((x.scope=='delete'||x.scope=='admin')&&x.approval=='none')return{level:'高風險：可刪/管理又冇人手批准',color:'#dc2626'};
+ if(x.scope=='write'&&x.approval=='none')return{level:'中風險：可寫入冇人手批准',color:'#d97706'};
+ if(x.scope=='delete'||x.scope=='admin')return{level:'留意：高權限（有人手批准）',color:'#d97706'};
+ return{level:'一般',color:'#15803d'}}
+function bkMapStats(rows,today){today=today||new Date().toISOString().slice(0,10);rows=rows||[];
+ return{total:rows.length,uncovered:rows.filter(x=>x.covered=='未覆蓋').length,partial:rows.filter(x=>x.covered=='部分覆蓋').length,
+ testOverdue:rows.filter(x=>x.covered!='未覆蓋'&&(!x.lastTest||(x.nextTest&&x.nextTest<today))).length}}
+const IOC_SIGNS=['陌生帳戶/管理員帳戶突然出現','MFA 收到唔係自己發出嘅批准要求','檔案被加密/副檔名被改/出現勒索訊息','防毒/EDR 被停用或警報被刪','大量檔案外傳/異常外連流量','郵件自動轉寄規則被新增','登入地點/時間異常（深夜、陌生地區）','系統新增排程工作/服務/啟動項目','防火牆/VPN 設定被改而冇變更紀錄','備份被刪或備份工作突然失敗'];
+function secDecSummary(){let ssvc=store('tm_ssvc',[]),mcp=store('tm_mcp',[]),bk=bkMapStats(store('tm_bkmap',[])),now=Date.now();
+ return{ssvcOpen:ssvc.filter(x=>!x.done).length,ssvcOverdue:ssvc.filter(x=>!x.done&&x.dueAt&&x.dueAt<now).length,
+ mcpHigh:mcp.filter(x=>mcpRisk(x).level.startsWith('高風險')).length,bk}}
+function secDecPage(){let sum=secDecSummary(),watch=store('tm_watch',[]),km=store('tm_kev_match',null),ssvc=store('tm_ssvc',[]),mcp=store('tm_mcp',[]),bk=store('tm_bkmap',[]),ioc=store('tm_ioc_records',[]);
+ let now=Date.now();
+ $('app').innerHTML=`<div class=card><h2>保安決策</h2>
+ <p>結論先行：SSVC 未完成 <b>${sum.ssvcOpen}</b> 項（逾期 <b>${sum.ssvcOverdue}</b>）· MCP 高風險啟用中 <b>${sum.mcpHigh}</b> 個 · SaaS/身份未覆蓋備份 <b>${sum.bk.uncovered}</b> 項、還原測試逾期/未做 <b>${sum.bk.testOverdue}</b> 項。</p>
+ <p><small>漏洞配對用 CISA KEV（已知被利用漏洞）＋ FIRST EPSS（被利用機率）免費 feed，撳掣先查；SSVC 四問係參考決策模型，<b>唔係香港法例、唔係掃描結果</b>。登記冊同覆蓋地圖只係檢查記錄，唔冒充真備份。</small></p></div>
+ <details class=card open><summary><b>1. 漏洞配對資產＋SSVC 修補決策時鐘</b></summary>
+ <h4>產品關注清單（配對關鍵字）</h4>
+ <p><input id=watchKw placeholder="例：Microsoft / Fortinet / VMware" aria-label="產品關鍵字"><button onclick="addWatch()">加入關注</button>
+ ${watch.map((w,i)=>`<button onclick="delWatch(${i})" title="撳刪除">${esc(w)} ✕</button>`).join('')||'<small>未有關注產品；入你用緊嘅廠商/產品名，唔好入內部敏感清單。</small>'}</p>
+ <p><button onclick="fetchKevMatch()">🔍 查 KEV 配對（全清單）</button><button onclick="fetchEpss()">查 EPSS 機率（配對結果）</button> <span id=kevMsg role=status>${km?('上次查：'+esc(new Date(km.at).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'}))+' · KEV 共 '+km.total+' 項 · 配對 '+km.items.length+' 項'):'未查過'}</span></p>
+ ${km?(km.items.slice(0,30).map(x=>`<p>⚠ <b>${esc(x.cve)}</b> ${esc(x.vendor)} ${esc(x.product)} · ${esc(x.name)}<br><small>關鍵字 ${esc(x.kw)} · KEV 到期 ${esc(x.due||'-')}${x.epss!==undefined?' · EPSS '+(Math.round(x.epss*1000)/10)+'%（百分位 '+(Math.round((x.percentile||0)*100))+'）':' · EPSS 未查/冇數據'}</small> <button onclick="ssvcPrefill('${esc(x.cve)}')">做 SSVC 決定</button></p>`).join('')||'<p>✅ 關注產品喺 KEV 未見配對（唔代表冇其他漏洞，KEV 只係已知被利用嗰批）。</p>'):''}
+ <h4>SSVC 四問決定</h4>
+ <p><input id=ssvcCve placeholder="CVE 編號/事項" aria-label="CVE編號">
+ <label>① 已知被利用？<select id=ssvcExploit><option value=active>已被利用（KEV/通報）</option><option value=poc>有概念驗證 PoC</option><option value=none selected>未見</option></select></label>
+ <label>② 暴露程度？<select id=ssvcExposure><option value=open>對外開放（互聯網可達）</option><option value=controlled>受控（VPN/內網分段）</option><option value=small selected>細範圍/離線</option></select></label>
+ <label>③ 可自動化大量利用？<select id=ssvcAuto><option value=yes>係</option><option value=no selected>唔係/唔知</option></select></label>
+ <label>④ 業務影響？<select id=ssvcImpact><option value=high>高（核心服務/大量資料）</option><option value=med selected>中</option><option value=low>低</option></select></label>
+ <button onclick="addSsvc()">計算並儲存決定</button></p>
+ <p><small>Act＝24 小時內、Attend＝7 日內、Track＝30 日內跟進（本機決策時鐘，唔係法例死線）。</small></p>
+ ${ssvc.map((x,i)=>{let left=x.dueAt?Math.ceil((x.dueAt-now)/864e5):null;return `<p>${x.done?'✅':(left<0?'🔴 逾期 '+(-left)+' 日':'⏳ 剩 '+left+' 日')} <b style="color:${esc(x.color)}">${esc(x.level)}</b> ${esc(x.cve)} <small>決定 ${esc(new Date(x.at).toLocaleDateString('zh-HK'))} · 限期 ${esc(new Date(x.dueAt).toLocaleDateString('zh-HK'))}</small> ${x.done?'':`<button onclick="doneSsvc(${i})">標記已處理</button>`}<button onclick="delSsvc(${i})">刪除</button></p>`}).join('')||'<p>暫無 SSVC 決定紀錄</p>'}
+ <h4>入侵跡象檢查清單（防禦用）</h4>
+ ${IOC_SIGNS.map((s,i)=>`<p><label><input type=checkbox id=ioc${i}> ${esc(s)}</label></p>`).join('')}
+ <p><input id=iocNote placeholder="備註（唔好入密碼/個人資料）" style="width:60%"><button onclick="saveIoc()">儲存今次檢查</button></p>
+ <p><small>有跡象：先隔離受影響裝置（唔好關機滅證據）、保留日誌、通報管理層/HKCERT，懷疑罪案報警；唔好自行入侵或反擊。</small></p>
+ ${ioc.slice(0,5).map(x=>`<p><small>${esc(new Date(x.at).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'}))} · 勾選 ${x.signs.length} 項${x.signs.length?'：'+esc(x.signs.join('、')):''}${x.note?' · '+esc(x.note):''}</small></p>`).join('')}
+ </details>
+ <details class=card><summary><b>2. 代理式 AI／MCP 權限登記冊</b></summary>
+ <p><small>登記每個 AI 代理/MCP 工具掂到咩、可以讀寫刪咩、邊度要人手批准。唔好入 API key/token。個人資料處理可參考私隱專員公署《人工智能（AI）：個人資料保障模範框架》（<a href="https://www.pcpd.org.hk/" target=_blank rel=noopener>pcpd.org.hk</a>，以官方原文為準）。</small></p>
+ <p><input id=mcpName placeholder="代理/工具名" aria-label="代理工具名"><input id=mcpTool placeholder="接駁系統，例：電郵/檔案/工單" aria-label="接駁系統">
+ <label>權限<select id=mcpScope><option value=read>只讀</option><option value=write>可寫入</option><option value=delete>可刪除</option><option value=admin>管理員</option></select></label>
+ <label>人手批准<select id=mcpApproval><option value=always>每次批准</option><option value=write>寫入/刪除先批准</option><option value=none>冇批准點</option></select></label>
+ <input id=mcpOwner placeholder="負責人" aria-label="負責人"><label>覆核日<input id=mcpReview type=date aria-label="覆核日"></label>
+ <button onclick="addMcp()">登記</button></p>
+ ${mcp.map((x,i)=>{let r=mcpRisk(x);return `<p>${x.enabled?'🟢 啟用':'⚪ 已停用'} <b>${esc(x.name)}</b> · ${esc(x.tool||'-')} · 權限 ${esc({read:'只讀',write:'可寫入',delete:'可刪除',admin:'管理員'}[x.scope]||x.scope)} · 批准 ${esc({always:'每次',write:'寫刪先',none:'冇'}[x.approval]||x.approval)} · 負責 ${esc(x.owner||'-')} · 覆核 ${esc(x.review||'-')}<br><b style="color:${r.color}">${esc(r.level)}</b> <button onclick="toggleMcp(${i})">${x.enabled?'停用':'重新啟用'}</button><button onclick="delMcp(${i})">刪除</button></p>`}).join('')||'<p>暫無登記；未登記嘅代理唔好俾佢掂公司資料。</p>'}
+ </details>
+ <details class=card><summary><b>3. 身份＋SaaS 備份覆蓋地圖</b></summary>
+ <p><small>SaaS 本身嘅回收筒/版本保留唔等於備份；呢度只記錄覆蓋同還原測試，唔冒充真備份。離職保留：帳戶停用前先確認資料保留/轉移安排。</small></p>
+ <p><button onclick="presetBkMap()">加入常用系統範本（身份/M365/Google）</button></p>
+ <p><input id=bkSys placeholder="系統，例：M365 SharePoint" aria-label="系統">
+ <label>覆蓋<select id=bkCov><option>未覆蓋</option><option>部分覆蓋</option><option>已覆蓋</option></select></label>
+ <input id=bkMethod placeholder="備份方法/供應商" aria-label="備份方法">
+ <label>保留日數<input id=bkRet type=number min=0 style="width:80px" aria-label="保留日數"></label>
+ <label>上次還原測試<input id=bkLast type=date aria-label="上次還原測試"></label>
+ <label>下次測試<input id=bkNext type=date aria-label="下次還原測試"></label>
+ <input id=bkOff placeholder="離職保留安排" aria-label="離職保留安排">
+ <button onclick="addBkMap()">加入地圖</button></p>
+ <div class=wrap><table><tr><th>系統</th><th>覆蓋</th><th>方法</th><th>保留</th><th>還原測試</th><th>離職保留</th><th></th></tr>
+ ${bk.map((x,i)=>`<tr><td>${esc(x.system)}</td><td>${x.covered=='已覆蓋'?'✅':x.covered=='部分覆蓋'?'🟡':'🔴'} ${esc(x.covered)}</td><td>${esc(x.method||'-')}</td><td>${esc(x.retention||'-')} 日</td><td>${x.lastTest?esc(x.lastTest):'⚠ 未做'}${x.nextTest?' → 下次 '+esc(x.nextTest):''}</td><td>${esc(x.offboard||'-')}</td><td><button onclick="delBkMap(${i})">刪除</button></td></tr>`).join('')||'<tr><td colspan=7>暫無紀錄，撳上面範本開始</td></tr>'}
+ </table></div>
+ <p>覆蓋：已覆蓋 ${bk.filter(x=>x.covered=='已覆蓋').length} · 部分 ${sum.bk.partial} · 未覆蓋 ${sum.bk.uncovered}（共 ${sum.bk.total}）</p>
+ </details>`}
+function addWatch(){let v=$('watchKw').value.trim();if(v.length<3)return alert('關鍵字至少 3 個字');let w=store('tm_watch',[]);if(!w.includes(v))w.push(v.slice(0,60));save('tm_watch',w);secDecPage()}
+function delWatch(i){let w=store('tm_watch',[]);w.splice(i,1);save('tm_watch',w);secDecPage()}
+async function fetchKevMatch(){let watch=store('tm_watch',[]);if(!watch.length)return alert('先加入關注產品關鍵字');
+ let m=$('kevMsg');if(m)m.textContent='查緊 CISA KEV 全清單…';
+ try{let r=await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json');if(!r.ok)throw 0;
+  let j=await r.json(),items=matchKev(j.vulnerabilities||[],watch).slice(0,100);
+  save('tm_kev_match',{at:Date.now(),total:(j.vulnerabilities||[]).length,items});secDecPage()}
+ catch(e){if(m)m.textContent='⚠ 連唔到 CISA KEV，顯示上次結果（如有）；唔扮即時。'}}
+async function fetchEpss(){let km=store('tm_kev_match',null);if(!km||!km.items.length)return alert('先查 KEV 配對，有結果先查 EPSS');
+ let m=$('kevMsg');if(m)m.textContent='查緊 FIRST EPSS…';
+ try{let cves=km.items.slice(0,30).map(x=>x.cve).join(',');
+  let r=await fetch('https://api.first.org/data/v1/epss?cve='+encodeURIComponent(cves));if(!r.ok)throw 0;
+  let j=await r.json(),map={};(j.data||[]).forEach(d=>map[d.cve]={epss:+d.epss,percentile:+d.percentile});
+  km.items=km.items.map(x=>map[x.cve]?{...x,...map[x.cve]}:x);save('tm_kev_match',km);secDecPage()}
+ catch(e){if(m)m.textContent='⚠ EPSS 查唔到（可能網絡/CORS），配對結果照顯示，機率標未查。'}}
+function ssvcPrefill(cve){let el=$('ssvcCve');if(el){el.value=cve;el.scrollIntoView({block:'center'});el.focus()}}
+function addSsvc(){let cve=$('ssvcCve').value.trim();if(!cve)return alert('填 CVE 編號/事項');
+ let a={exploit:$('ssvcExploit').value,exposure:$('ssvcExposure').value,auto:$('ssvcAuto').value,impact:$('ssvcImpact').value};
+ let o=ssvcOutcome(a),s=store('tm_ssvc',[]);
+ s.unshift({cve:cve.slice(0,80),...a,level:o.level,color:o.color,score:o.score,at:Date.now(),dueAt:Date.now()+o.days*864e5,done:false});
+ save('tm_ssvc',s);secDecPage()}
+function doneSsvc(i){let s=store('tm_ssvc',[]);s[i].done=true;save('tm_ssvc',s);secDecPage()}
+function delSsvc(i){let s=store('tm_ssvc',[]);s.splice(i,1);save('tm_ssvc',s);secDecPage()}
+function saveIoc(){let signs=IOC_SIGNS.filter((s,i)=>$('ioc'+i)&&$('ioc'+i).checked);
+ let r=store('tm_ioc_records',[]);r.unshift({at:Date.now(),signs,note:$('iocNote').value.slice(0,200)});
+ save('tm_ioc_records',r.slice(0,50));secDecPage();
+ if(signs.length)alert('勾選咗 '+signs.length+' 項跡象：先隔離、保留證據、通報管理層/HKCERT，懷疑罪案報警。')}
+function addMcp(){if(!$('mcpName').value.trim())return alert('填代理/工具名');let a=store('tm_mcp',[]);
+ a.unshift({name:$('mcpName').value.slice(0,80),tool:$('mcpTool').value.slice(0,80),scope:$('mcpScope').value,approval:$('mcpApproval').value,owner:$('mcpOwner').value.slice(0,40),review:$('mcpReview').value,enabled:true});
+ save('tm_mcp',a);secDecPage()}
+function toggleMcp(i){let a=store('tm_mcp',[]);a[i].enabled=!a[i].enabled;save('tm_mcp',a);secDecPage()}
+function delMcp(i){let a=store('tm_mcp',[]);a.splice(i,1);save('tm_mcp',a);secDecPage()}
+function presetBkMap(){let a=store('tm_bkmap',[]),have=new Set(a.map(x=>x.system));
+ ['身份系統（Entra ID/Google 帳戶）','M365 Exchange 電郵','M365 SharePoint/OneDrive','M365 Teams','Google Workspace Gmail','Google Drive'].forEach(s=>{if(!have.has(s))a.push({system:s,covered:'未覆蓋',method:'',retention:'',lastTest:'',nextTest:'',offboard:''})});
+ save('tm_bkmap',a);secDecPage()}
+function addBkMap(){if(!$('bkSys').value.trim())return alert('填系統名');let a=store('tm_bkmap',[]);
+ a.push({system:$('bkSys').value.slice(0,80),covered:$('bkCov').value,method:$('bkMethod').value.slice(0,80),retention:$('bkRet').value,lastTest:$('bkLast').value,nextTest:$('bkNext').value,offboard:$('bkOff').value.slice(0,120)});
+ save('tm_bkmap',a);secDecPage()}
+function delBkMap(i){let a=store('tm_bkmap',[]);a.splice(i,1);save('tm_bkmap',a);secDecPage()}
+
 trashAll(); /* 開站清走過30日回收站 */
 
 applyLang();
