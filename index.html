@@ -21,12 +21,18 @@ body.simple .searchrow input,body.simple #bkbar button,body.simple #updbar butto
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(prefers-contrast:more){body{color:#000}.card{border:2px solid #123}button{border:2px solid #123}}
 @media(forced-colors:active){button,.card,.tile{border:1px solid ButtonText}.stepprog i{background:Highlight}}
+#scenebar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:#eef6f8;border:1px solid #b9d6dd;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:15px}
+body.dark #scenebar{background:#1b3038;color:#e8f1f2}
+body.dnd #bkbar,body.dnd #updbar{display:none!important}
+body.projector main{max-width:1400px;font-size:22px}
+body.projector nav,body.projector .searchrow{display:none}
+#dlbar{border:2px solid #0b5563}
 </style></head>
 <body><header><div class=topbar><div class=brand><h1>🛡 TechMate HK</h1><p class=subtitle id=subtitle>香港資訊科技人員工作平台</p></div><div class=weatherbox><span id=w>天氣載入中…</span><select id=langsel onchange="setLang(this.value)" aria-label="語言 Language"><option value=tc>繁體</option><option value=sc>简体</option><option value=en>EN</option></select><select id=dist aria-label="地區"><option>沙田</option><option>香港天文台</option><option>荃灣</option><option>屯門</option><option>將軍澳</option><option>元朗公園</option></select></div></div><div id=wwarn role=status hidden></div></header>
 <main><details class=demo><summary id=demoSum>GitHub Pages 靜態版 · 資料存本機</summary><p id=demoTxt>公開數據直接連官方來源，失敗顯示快照標示；唔入真 key／密碼。版本同更新記錄喺「部署/同步說明」。</p><p><button id=shareBtn onclick="shareSite()">🔗 分享 TechMate HK</button> <span id=shareMsg></span></p></details><p id=netstat role=status style="margin:2px 0"></p>
 <div id=updbar role=status><span>🆕 有新版本可用。</span><button onclick="applySwUpdate()">立即更新</button><button onclick="document.getElementById('updbar').style.display='none'">稍後</button></div>
 <div id=bkbar role=status><span id=bkTxt>💾 未匯出備份，記錄只存本機。</span><button id=bkGo onclick="show('plan')">去備份匯出</button><button id=bkSnooze onclick="snoozeBk()">聽日再提醒</button></div>
-<div id=undobar role=status aria-live=polite></div><div id=draftbar role=status aria-live=polite></div><div class=searchrow><input id=gs type=search aria-label="全站搜尋" placeholder="🔍 搜尋功能，例如：備份、WiFi、報價（Ctrl+K）" oninput="globalSearch()"><div id=gr></div></div><nav id=nav></nav><section id=app></section></main>
+<div id=undobar role=status aria-live=polite></div><div id=draftbar role=status aria-live=polite></div><div id=scenebar role=status aria-live=polite></div><div class=searchrow><input id=gs type=search aria-label="全站搜尋" placeholder="🔍 搜尋功能，例如：備份、WiFi、報價（Ctrl+K）" oninput="globalSearch()"><div id=gr></div></div><nav id=nav></nav><section id=app></section></main>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const store=(k,d)=>{try{return JSON.parse(localStorage[k]||JSON.stringify(d))}catch(e){return d}}, save=(k,v)=>{let raw=JSON.stringify(v);try{localStorage[k]=raw}catch(e){if(typeof idbMirror=='function')idbMirror(k,raw);if(!window._quotaWarned){window._quotaWarned=1;alert('本機儲存（localStorage）已滿，今次改動已嘗試寫入 IndexedDB 鏡像，但未必完整。請即刻去「部署/同步說明」匯出備份，並刪走舊相片/紀錄。')}throw e}if(typeof idbMirror=='function')idbMirror(k,raw);if(k.startsWith('tm')&&k!='tm_syncmeta'&&typeof queueChange=='function')queueChange(k)};
@@ -44,7 +50,7 @@ $('dist').onchange=loadWeather;loadWeather();
 const NAVCATS=[['今日',[['today','今日要知'],['brief','晨報'],['reminders','提醒/行事曆'],['dashboard','儀表板牆'],['records','紀錄'],['step','一步一步開工單/回收站']]],['資訊',[['alerts','警報'],['kev','KEV'],['jobs','職位'],['learn','每日學習'],['news','IT新聞/AI'],['gov','政府招標/政策'],['hkcomp','香港期限/合規'],['radar','機會雷達/慳錢']]],['運維管理',[['assets','資產總表'],['cases','Helpdesk案例'],['monitor','監測'],['backup','備份狀態'],['security','保安中心'],['secdec','保安決策'],['team','團隊'],['wifi','WiFi熱圖'],['virt','虛擬化計算'],['diagram','網絡圖'],['opsplus','資產/SLA/健康閉環'],['opsloop','運維閉環 CMDB/事故/On-call'],['emergency','緊急/排查嚮導'],['opsreg','事件/項目/值班/變更'],['labels','QR標籤/掃描'],['photos','相片記錄'],['rack','機櫃U位'],['ipnet','IP/埠位/線纜'],['mdm','MDM裝置']]],['進修',[['cpd','CPD/學習路線'],['exams','專業考試']]],['商業',[['quote','報價'],['contracts','合約/供應商/採購'],['reports','報告中心'],['budget','預算/知識庫/滿意度']]],['工具/設定',[['tools','工具箱'],['ai','AI助手/BYOK設計'],['plan','部署/同步說明'],['offline','離線/PWA'],['settings','個人化設定'],['directory','工具/軟件目錄'],['calc','RAID/UPS/EOL/CVE'],['linux','Linux專區'],['cloudmgmt','雲端管理'],['export','匯出中心']]]];
 const TABS=NAVCATS.flatMap(c=>c[1]);
 $('nav').innerHTML=NAVCATS.map(c=>`<div class=navcat><b>${c[0]}</b>${c[1].map(t=>`<button data-tab="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join('')}</div>`).join('');
-async function show(k){setTimeout(()=>{if(typeof restoreDrafts=='function')restoreDrafts()},0);if(window._dashTimer){clearInterval(window._dashTimer);window._dashTimer=null}document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==k));
+async function show(k){if(!window._keepHash){try{history.replaceState(null,'','#'+k)}catch(e){}}if(typeof wfAutoRun=='function')wfAutoRun();setTimeout(()=>{if(typeof restoreDrafts=='function')restoreDrafts()},0);if(window._dashTimer){clearInterval(window._dashTimer);window._dashTimer=null}document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==k));
  if(['alerts','kev','jobs'].includes(k)){$('app').innerHTML='<div class=card>載入中…</div>';const j=await api(k);let h=meta(j);
   if(k=='alerts')h+=(j.data||[]).map(x=>`<div class=card><b>${esc(x.title)}</b><p>${esc(x.source)} ${esc(x.date)}</p><a href="${esc(x.link)}" target=_blank rel=noopener>原文</a></div>`).join('')||'<div class=card>暫無</div>';
   if(k=='kev')h+=(j.data||[]).map(x=>`<div class=card><b>${esc(x.cveID)}</b> ${esc(x.vendorProject)} ${esc(x.product)}<p>${esc(x.vulnerabilityName)} · 加入 ${esc(x.dateAdded)} · 到期 ${esc(x.dueDate)}</p></div>`).join('')||'<div class=card>暫無</div>';
@@ -113,6 +119,7 @@ function todayPage(){let p=prefs(),cfg=homeCfg(),a=dashAgg();
  <p>${esc(summary)}</p>${speechButtons('homeSummary')}
  <p><b>常用捷徑</b> ${cfg.shortcuts?'（你揀嘅）':'（跟「'+esc(p.role)+'」角色預設）'}</p>
  <p>${shortcuts.map(k=>`<button onclick="show('${k}')">${esc(tabLabel(k))}</button>`).join('')}</p>
+ <p><b>情境模式</b> ${sceneButtons()} <small>一撳切換顯示；勿擾只壓本機提示，唔影響系統通知</small></p>
  <p>首頁密度：${[['three','三件事'],['focus','精簡重點'],['all','全部卡片']].map(([v,l])=>`<button class="${cfg.density==v?'active':''}" onclick="setDensity('${v}')">${l}</button>`).join('')} <small>而家顯示 ${shown.length} 張卡，選擇會記住</small></p>
  ${cfg.density=='three'?`<ol style="font-size:18px;line-height:1.8"><li><button onclick="show('alerts')">睇保安警報</button></li><li><button onclick="show('reminders')">跟進到期提醒（逾期 ${a.remindersOverdue}）</button></li><li><button onclick="show('learn')">每日學習一張卡</button></li></ol>`:''}
  ${shown.length?`<div class=tiles>${shown.map(k=>homeCardHtml(k,a)).join('')}</div>`:''}
@@ -145,8 +152,8 @@ function assets(){let a=store('tm_assets',null);if(!a){a=[{id:'TM-DEMO-001',cat:
  $('app').innerHTML=`<div class=card><h2>IT 資產及資源總表</h2><p>共 ${a.length} 項 · 90 日內到期 ${soon} 項 · 本機儲存，唔好入密碼</p>
  <input id=aq placeholder="搜尋名稱/編號/位置" oninput="assets()"><select id=ac onchange="assets()"><option value="">全部類別</option>${ACAT.map(c=>`<option>${c}</option>`).join('')}</select>
  <button onclick="exportAssets()">匯出 CSV</button><button onclick="exportLocal()">匯出本機資料 JSON</button><span id=syncmsg></span><div class=wrap><table><tr><th>編號</th><th>類別</th><th>名稱</th><th>位置/負責人</th><th>狀態</th><th>到期</th><th></th></tr>
- ${a.filter(x=>(!$('ac')?.value||x.cat==$('ac').value)&&JSON.stringify(x).toLowerCase().includes(($('aq')?.value||'').toLowerCase())).map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.cat)}</td><td>${esc(x.name)}</td><td>${esc(x.loc)} / ${esc(x.owner)}</td><td>${esc(x.status)}</td><td>${esc(x.expiry)}</td><td><button onclick="delAsset('${esc(x.id)}')">刪除</button></td></tr>`).join('')}</table></div></div>
- <div class=card><h3>新增資產</h3><select id=nc>${ACAT.map(c=>`<option>${c}</option>`).join('')}</select><input id=nn placeholder="名稱"><input id=nl placeholder="位置"><input id=no placeholder="負責人"><input id=ne type=date aria-label="到期日"><button onclick="addAsset()">新增</button></div>`}
+ ${a.filter(x=>(!$('ac')?.value||x.cat==$('ac').value)&&JSON.stringify(x).toLowerCase().includes(($('aq')?.value||'').toLowerCase())).map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.cat)}</td><td>${esc(x.name)}</td><td>${esc(x.loc)} / ${esc(x.owner)}</td><td>${esc(x.status)}</td><td>${esc(x.expiry)}</td><td><button onclick="handover('assets','${esc(x.id)}')">🔗 交接</button><button onclick="delAsset('${esc(x.id)}')">刪除</button></td></tr>`).join('')}</table></div></div>
+ <div class=card><h3>新增資產</h3><select id=nc>${ACAT.map(c=>`<option>${c}</option>`).join('')}</select><input id=nn placeholder="名稱"><input id=nl placeholder="位置"><input id=no placeholder="負責人"><input id=ne type=date aria-label="到期日"><button onclick="addAsset()">新增</button></div>`+assetFinHtml(a)}
 function addAsset(){let a=store('tm_assets',[]);if(!$('nn').value.trim())return alert('請填名稱');a.push({id:'TM-'+Date.now().toString(36).toUpperCase(),cat:$('nc').value,name:$('nn').value,loc:$('nl').value,owner:$('no').value,status:'使用中',expiry:$('ne').value});save('tm_assets',a);clearDraft('asset');assets()}
 function delAsset(id){let a=store('tm_assets',[]),i=a.findIndex(x=>x.id==id);if(i<0)return;let x=a.splice(i,1)[0];save('tm_assets',a);trashPush('assets','資產：'+x.name+'（'+x.id+'）',x,i);assets()}
 function exportAssets(){let a=store('tm_assets',[]),csv='\ufeff編號,類別,名稱,位置,負責人,狀態,到期\n'+a.map(x=>[x.id,x.cat,x.name,x.loc,x.owner,x.status,x.expiry].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));let l=document.createElement('a');l.href=u;l.download='techmate-assets.csv';l.click();URL.revokeObjectURL(u)}
@@ -367,11 +374,13 @@ function settings(){let p=prefs();$('app').innerHTML=`<div class=card><h2>個人
 <p>語速 <input id=trate type=range min=0.7 max=1.3 step=0.1 value="${ttsPrefs().rate}"> <span id=trateV>${ttsPrefs().rate}</span> 音調 <input id=tpitch type=range min=0.8 max=1.2 step=0.1 value="${ttsPrefs().pitch}"> <span id=tpitchV>${ttsPrefs().pitch}</span></p>
 <button onclick="saveTts()">儲存朗讀設定</button><button onclick="saveTts();speakText('你好，呢個係 TechMate 廣東話朗讀測試。今日都要順順利利。')">試聽</button><button onclick="speechCtl('stop')">停止</button> <span class=speechstat role=status></span>
 <p><small>只用廣東話聲（yue / zh-HK），冇就老實講，唔用普通話扮。iPad 冇聲：設定 → 輔助使用 → 語音內容 → 聲音 → 中文（香港）下載。</small></p>
+<h3>情境模式（一撳切換）</h3><p>${sceneButtons()}</p>
+<p><small>上班＝跟返上面個人化設定；夜間值班＝深色＋勿擾（只壓本機備份/更新提示，唔影響系統通知、唔會靜音電話）；外出＝簡易大字大掣；投影＝大字、收起選單同搜尋，並嘗試 Wake Lock 保持螢幕長亮（瀏覽器唔支援會老實講，唔保證唔熄屏）。情境只改顯示，唔刪功能唔改紀錄；非上班模式時頁頂有「返上班模式」掣。</small></p>
 <p><small>設定存本機，重新整理保持。簡易模式只改顯示，唔刪功能。首頁捷徑同卡片喺「今日要知」自訂。</small></p></div>`;refreshVoiceStatus();
  $('trate').oninput=e=>$('trateV').textContent=e.target.value;$('tpitch').oninput=e=>$('tpitchV').textContent=e.target.value}
-function savePrefs(){save('tm_prefs',{name:$('pn').value,role:$('pr').value,simple:$('ps').checked,font:+$('pf2').value,theme:$('pt').value});applyPrefs();settings();alert('已儲存')}
+function savePrefs(){save('tm_prefs',{name:$('pn').value,role:$('pr').value,simple:$('ps').checked,font:+$('pf2').value,theme:$('pt').value});applyPrefs();applyScene();settings();alert('已儲存')}
 function saveTts(){save('tm_tts',{voiceURI:$('tv').value,rate:+$('trate').value,pitch:+$('tpitch').value});refreshVoiceStatus()}
-const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產','assets'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['保安決策 漏洞 ssvc mcp 備份覆蓋 入侵跡象','secdec'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝 工作包 outbox 待同步','offline'],['ai byok key 摘要 分類 脫敏 提示詞 本機ai copilot','ai'],['部署 同步 github pages 說明 合併 唔覆蓋 衝突 byo 雲端同步 drive onedrive','plan'],['新聞 ai','news'],['招標 政策 資助','gov'],['香港期限 合規 資助核實 關鍵基礎設施 條例 事故通報','hkcomp'],['考試退役 voucher 繼任','exams'],['cpd 規則引擎 證據包 學分','cpd'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc'],['匯出 備份 csv markdown','export'],['分享 share','plan'],['安裝 pwa 主畫面','offline'],['一步一步 開工單 語音 回收站 undo 草稿','step'],['機會雷達 資格就緒 cre ielts 閒置回收 saas 席位 雲端孤兒 慳錢','radar'],['cmdb 依賴 影響分析 孤兒 循環 重大事故 指揮 覆盤 mtta mttr oncall 值班 疲勞 更表 ics','opsloop']];
+const COMMANDS=[['警報','alerts'],['kev','kev'],['職位','jobs'],['資產 折舊 tco 處置 財務生命週期 更換預算','assets'],['案例 helpdesk sla違約 預測 風險 中位數','opsplus'],['案例 helpdesk','cases'],['學習','learn'],['監測','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易 情境模式 夜間值班 外出 投影 勿擾 wake lock 長亮','settings'],['晨報','brief'],['紀錄','records'],['今日','today'],['保安 修補 釣魚','security'],['保安決策 漏洞 ssvc mcp 備份覆蓋 入侵跡象 修補驗證 壞patch 暫緩 試點 證據','secdec'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝 工作包 outbox 待同步','offline'],['ai byok key 摘要 分類 脫敏 提示詞 本機ai copilot 出處標籤 範本版本 核准 管治','ai'],['部署 同步 github pages 說明 合併 唔覆蓋 衝突 byo 雲端同步 drive onedrive','plan'],['新聞 ai','news'],['招標 政策 資助 開放數據 未來計劃 ckan 數據集','gov'],['提醒 工作流 自動化 規則 審計日誌 dry-run','reminders'],['香港期限 合規 資助核實 關鍵基礎設施 條例 事故通報 dtspp 社區ai保安掃描 就緒包 配對','hkcomp'],['考試退役 voucher 繼任','exams'],['cpd 規則引擎 證據包 學分','cpd'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc'],['匯出 備份 csv markdown','export'],['分享 share','plan'],['安裝 pwa 主畫面','offline'],['一步一步 開工單 語音 回收站 undo 草稿','step'],['深連結 qr交接 交接連結 記錄連結','assets'],['機會雷達 資格就緒 cre ielts 閒置回收 saas 席位 雲端孤兒 慳錢','radar'],['cmdb 依賴 影響分析 孤兒 循環 重大事故 指揮 覆盤 mtta mttr oncall 值班 疲勞 更表 ics','opsloop']];
 function globalSearch(){let q=$('gs').value.trim().toLowerCase();if(!q){$('gr').innerHTML='';return}
  let hits=COMMANDS.filter(c=>c[0].includes(q)).map(c=>`<button onclick="show('${c[1]}')">${esc(c[0])}</button>`);
  hits=hits.concat(CASES.map((c,i)=>({c,i})).filter(({c})=>c.join(' ').toLowerCase().includes(q)).slice(0,5).map(({c})=>`<button onclick="show('cases')">案例：${esc(c[0])} ${esc(c[1])}</button>`));
@@ -449,7 +458,7 @@ function reminders(){let r=store('tm_reminders',[]),today=new Date().toISOString
  <button onclick="addReminder()">新增提醒</button> <button onclick="exportICS()">匯出 ICS 行事曆</button>
  ${r.sort((a,b)=>a.date.localeCompare(b.date)).map((x,i)=>`<p>${x.done?'✅':due(x)?'🔴':'⏰'} ${esc(x.date)} ${esc(x.time||'')} ${esc(x.title)} ${x.repeat?'·'+esc(x.repeat):''} ${x.advance?'·提早'+x.advance+'日':''}
  <button onclick="doneReminder(${i})">${x.done?'重開':'完成'}</button><button onclick="snoozeReminder(${i})">延後1日</button><button onclick="delReminder(${i})">刪除</button></p>`).join('')||'<p>暫無提醒</p>'}</div>
- <div class=card><h3>本月行事曆</h3>${calHtml(r)}</div>`}
+ <div class=card><h3>本月行事曆</h3>${calHtml(r)}</div>`+workflowHtml()}
 function calHtml(r){let n=new Date(),y=n.getFullYear(),m=n.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),h=`<p>${y}年${m+1}月</p><div class=wrap><table><tr>${'日一二三四五六'.split('').map(d=>`<th>${d}</th>`).join('')}</tr><tr>`;
  for(let i=0;i<first;i++)h+='<td></td>';
  for(let d=1;d<=days;d++){let ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,c=r.filter(x=>x.date==ds&&!x.done).length;h+=`<td>${d}${c?`<br><small>●${c}</small>`:''}</td>`;if((first+d)%7==0)h+='</tr><tr>'}
@@ -666,9 +675,11 @@ function aiPage(){let cfgs=store('tm_byok_demo',[]),answers=store('tm_ai_answers
  <p><select id=aiPurpose><option>摘要</option><option>工單分類同下一步</option><option>回覆草稿</option><option>翻譯做繁體中文</option><option>風險檢查</option></select>
  <button onclick="makeAiPrompt()">產生已脫敏提示詞</button><button onclick="copyAiPrompt()">複製提示詞</button> <span id=aiPromptMsg></span></p>
  <p><textarea id=aiPrompt rows=6 style="width:96%" placeholder="提示詞會喺度出現，檢查後先貼去你自己嘅 AI"></textarea></p>
+ <p>範本 <select id=aiTpl>${aiTemplates().filter(t=>t.status!='已停用').map(t=>`<option value="${esc(t.id)}">${esc(t.name)} v${t.ver}（${esc(t.status)}）</option>`).join('')}</select>
+ 模型 <input id=aiModel placeholder="例：邊個 AI/模型" size=16> 核准人 <input id=aiApprover placeholder="邊個核准使用" size=12></p>
  <p><textarea id=aiAnswer rows=4 style="width:96%" placeholder="將 AI 答案貼返嚟儲存（標明 AI 生成，要核對）"></textarea></p>
- <p><button onclick="saveAiAnswer()">儲存答案到本機</button></p>
- ${answers.slice(0,5).map((a,i)=>`<p><b>${esc(a.purpose)}</b> · ${esc(a.at)} · AI 生成要核對<br><span style="white-space:pre-wrap">${esc(a.text.slice(0,300))}</span> <button onclick="delAiAnswer(${i})">刪除</button></p>`).join('')||'<p>暫無儲存答案</p>'}
+ <p><button onclick="saveAiAnswer()">儲存答案到本機（連出處標籤）</button> <small>只存模型/範本版本/核准人，唔存 prompt 全文、唔存 key</small></p>
+ ${answers.slice(0,5).map((a,i)=>`<p><b>${esc(a.purpose)}</b> · ${esc(a.at)}<br><small>${esc(aiProvLabel(a))}</small><br><span style="white-space:pre-wrap">${esc(a.text.slice(0,300))}</span> <button onclick="toggleAiReviewed(${i})">${a.reviewed?'改回未核對':'標記已核對'}</button> <button onclick="delAiAnswer(${i})">刪除</button></p>`).join('')||'<p>暫無儲存答案</p>'}
  </details>
  <details><summary><b>3. BYOK 路由設計（唔入 key）</b></summary>
  <p>設計：多個代理按用途分配（摘要/分類/草稿/翻譯），每用途主+後備、失敗或到月上限轉後備；一題最多揀 5 個代理並行比較，成本由用戶承擔。接通前置：批准、加密保存、脫敏預覽、用量上限、刪除 key 掣。</p>
@@ -683,6 +694,14 @@ function aiPage(){let cfgs=store('tm_byok_demo',[]),answers=store('tm_ai_answers
  輸入 HK$/百萬 <input id=aiInPrice type=number value=10 style="width:80px"> 輸出 HK$/百萬 <input id=aiOutPrice type=number value=40 style="width:80px">
  <button onclick="calcAiCost()">估算</button> <span id=aiCostMsg></span></p>
  </details>
+ <details><summary><b>5. AI 出處標籤＋範本版本管治</b></summary>
+ <p>每份儲存答案都有出處標籤（模型／範本名+版本／核准人／核對狀態）；舊紀錄冇出處會標「出處未齊」。範本出新版會變回草稿，要填核准人先可標已核准；停用範本唔會再出現喺上面揀選。呢度只管版本同標籤，唔存 prompt 全文、唔存 key。</p>
+ ${aiTemplates().map((t,i)=>`<p><b>${esc(t.name)}</b>（${esc(t.purpose)}）v${t.ver} · ${esc(t.status)}${t.approver?' · 核准人 '+esc(t.approver):''} · 更新 ${esc(t.updated)}
+ <button onclick="aiTplNewVer(${i})">出新版</button><button onclick="aiTplApprove(${i})">核准</button><button onclick="aiTplToggle(${i})">${t.status=='已停用'?'啟用':'停用'}</button></p>`).join('')}
+ <p><input id=aiTplName placeholder="新範本名" size=18><select id=aiTplPurpose><option>摘要</option><option>工單分類同下一步</option><option>回覆草稿</option><option>翻譯做繁體中文</option><option>風險檢查</option></select>
+ <button onclick="aiTplAdd()">加範本（v1 草稿）</button>
+ <button onclick="aiProvExport()">匯出出處標籤清單 Markdown</button></p>
+ </details>
  <details><summary><b>4. 本機規則式問答（唔係真 AI）</b></summary>
  <input id=aq2 placeholder="例：備份喺邊睇？" style="width:min(420px,90%)"><button onclick="askAi()">問</button>
  ${aiLog.map(x=>`<p><b>你：</b>${esc(x.q)}<br><b>本機助手：</b>${esc(x.a)}</p>`).join('')}
@@ -694,12 +713,18 @@ function runLocalAi(kind){let t=$('aiText').value;if(!t.trim())return alert('先
  if(kind=='keywords')aiLocalOut='關鍵詞：'+aiKeywords(t,8).join('、');
  $('aiLocalOut').innerHTML='<p style="white-space:pre-wrap">'+esc(aiLocalOut)+'</p>'}
 function makeAiPrompt(){let t=$('aiText').value;if(!t.trim())return alert('先喺上面貼文字');
- let r=buildAiPrompt($('aiPurpose').value,t);$('aiPrompt').value=r.prompt;
+ let tpl=aiTemplates().find(x=>x.id==($('aiTpl')||{}).value);
+ let r=buildAiPrompt($('aiPurpose').value,t);
+ $('aiPrompt').value=(tpl?'【範本：'+tpl.name+' v'+tpl.ver+'（'+tpl.status+'）】\n':'')+r.prompt;
+ window._aiTplUsed=tpl?{id:tpl.id,name:tpl.name,ver:tpl.ver,redactions:r.redactions}:null;
  $('aiPromptMsg').textContent='已脫敏 '+r.redactions+' 處，貼出前再檢查一次'}
 async function copyAiPrompt(){let v=$('aiPrompt').value;if(!v)return alert('先產生提示詞');
  try{await navigator.clipboard.writeText(v);$('aiPromptMsg').textContent='已複製'}catch(e){$('aiPrompt').select();$('aiPromptMsg').textContent='複製失敗，請手動複製'}}
 function saveAiAnswer(){let v=$('aiAnswer').value.trim();if(!v)return alert('先貼答案');
- let a=store('tm_ai_answers',[]);a.unshift({purpose:$('aiPurpose').value,text:v.slice(0,8000),at:new Date().toISOString().slice(0,16).replace('T',' '),aiGenerated:true});
+ let tpl=aiTemplates().find(x=>x.id==($('aiTpl')||{}).value);
+ let a=store('tm_ai_answers',[]);a.unshift({purpose:$('aiPurpose').value,text:v.slice(0,8000),at:new Date().toISOString().slice(0,16).replace('T',' '),aiGenerated:true,
+  prov:{source:'貼回答案',model:($('aiModel').value||'').trim().slice(0,60),tplId:tpl?tpl.id:'',tplName:tpl?tpl.name:'',tplVer:tpl?tpl.ver:0,
+  approver:($('aiApprover').value||'').trim().slice(0,40),redactions:window._aiTplUsed?window._aiTplUsed.redactions:null},reviewed:false});
  save('tm_ai_answers',a.slice(0,50));aiPage()}
 function delAiAnswer(i){let a=store('tm_ai_answers',[]);a.splice(i,1);save('tm_ai_answers',a);aiPage()}
 function addByokCfg(){let cfgs=store('tm_byok_demo',[]);
@@ -772,7 +797,7 @@ ${newD.map((d,i)=>`<button onclick="registerDisc(${i})">登記 ${esc(d.id)}</but
 ${loans.map((l,i)=>`<p>${l.returned?'✓':'📤'} ${esc(l.id)} → ${esc(l.who)} 到期 ${new Date(l.due).toLocaleDateString('zh-HK')} ${!l.returned&&l.due<Date.now()?'⚠ 逾期':''} ${l.returned?'已歸還 '+new Date(l.returned).toLocaleDateString('zh-HK'):`<button onclick="loanReturn(${i})">歸還</button>`}</p>`).join('')||'<p>暫無借出</p>'}</div>
 <div class=card><h3>3 Helpdesk SLA 時鐘</h3><p>回應／解決雙時鐘，暫停（等用戶）唔計時，80% 預警。</p>
 <input id=slaT placeholder="工單標題"><select id=slaP><option>P1</option><option>P2</option><option selected>P3</option><option>P4</option></select><button onclick="slaStart2()">開始</button>
-${sla.map((x,i)=>slaRow(x,i)).join('')||'<p>暫無工單</p>'}</div>
+${sla.map((x,i)=>slaRow(x,i)).join('')||'<p>暫無工單</p>'}${slaForecastHtml(sla)}</div>
 <div class=card><h3>4 監測／備份 Runbook</h3><p>異常自動生成步驟，逐項剔完成。</p>${runbookHtml(mon,bak)}</div>`}
 function healthScore(mon,bak,sla,overdue){let score=100,reasons=[];
 let badMon=(mon||[]).filter(m=>+m.cpu>=90||+m.disk>=90);if(badMon.length){score-=Math.min(30,badMon.length*10);reasons.push(badMon.length+' 主機資源告警')}
@@ -787,7 +812,7 @@ function loanReturn(i){let l=store('tm_loans',[]);l[i].returned=Date.now();save(
 function slaElapsed(x){let end=x.done&&x.end?x.end:Date.now(),paused=x.pausedMs||0;if(x.pauseStart)paused+=end-x.pauseStart;return Math.max(0,end-x.start-paused)}
 function slaRow(x,i){let el=slaElapsed(x)/60000,resp=SLA[x.pri][0],sol=SLA[x.pri][1],pct=Math.round(el/sol*100);
 return `<p>${esc(x.pri)} ${esc(x.title)} · 已用 ${Math.round(el)} 分鐘（${pct}%）· 回應目標 ${resp} 分／解決 ${sol} 分 ${x.done?'✓ 完成':pct>=100?'⚠ 超 SLA':pct>=80?'🟡 接近上限':x.pauseStart?'⏸ 等用戶暫停中':'進行中'}
-${x.done?'':`<button onclick="slaPause(${i})">${x.pauseStart?'恢復':'暫停等用戶'}</button><button onclick="slaDone2(${i})">完成</button>`}</p>`}
+<button onclick="handover('opsplus','${x.start}')">🔗 交接</button>${x.done?'':`<button onclick="slaPause(${i})">${x.pauseStart?'恢復':'暫停等用戶'}</button><button onclick="slaDone2(${i})">完成</button>`}</p>`}
 function slaStart2(){if(!$('slaT').value.trim())return alert('請填標題');let t=store('tm_sla',[]);t.unshift({pri:$('slaP').value,title:$('slaT').value,start:Date.now(),done:false,pausedMs:0});save('tm_sla',t);opsPlus()}
 function slaPause(i){let t=store('tm_sla',[]),x=t[i];if(x.pauseStart){x.pausedMs=(x.pausedMs||0)+Date.now()-x.pauseStart;x.pauseStart=0}else x.pauseStart=Date.now();save('tm_sla',t);opsPlus()}
 function slaDone2(i){let t=store('tm_sla',[]);if(t[i].pauseStart){t[i].pausedMs=(t[i].pausedMs||0)+Date.now()-t[i].pauseStart;t[i].pauseStart=0}t[i].done=true;t[i].end=Date.now();save('tm_sla',t);opsPlus()}
@@ -806,7 +831,7 @@ async function newsPage(){$('app').innerHTML=`<div class=card><h2>IT 新聞 / AI
  if($('news'))$('news').innerHTML=out.join('')}
 function govPage(){$('app').innerHTML=`<div class=card><h2>政府招標 / 政策 / 資助</h2><p>官方深連結，唔刮取扮即時；投標去官方渠道。</p>
  ${[['https://www.digitalpolicy.gov.hk','數字政策辦公室（招標/指引）'],['https://data.gov.hk/tc-data/dataset','DATA.GOV.HK 數據集'],['https://www.itf.gov.hk','創新及科技基金 ITF'],['https://www.cyberport.hk','數碼港'],['https://www.hkstp.org','香港科技園'],['https://www.pcpd.org.hk','私隱專員公署 PCPD'],['https://www.ofca.gov.hk','通訊辦 OFCA'],['https://www.labour.gov.hk','勞工處 iES 職位']].map(x=>`<p>${L(x[0],x[1])}</p>`).join('')}
- <p>求職搜尋（預填連結，唔刮取）：${L('https://hk.jobsdb.com','JobsDB')} · ${L('https://www.ctgoodjobs.hk','CTgoodjobs')} · ${L('https://hk.indeed.com','Indeed HK')}</p></div>`}
+ <p>求職搜尋（預填連結，唔刮取）：${L('https://hk.jobsdb.com','JobsDB')} · ${L('https://www.ctgoodjobs.hk','CTgoodjobs')} · ${L('https://hk.indeed.com','Indeed HK')}</p></div>`+openDataHtml()}
 const ROADMAPS={雲端:['基礎網絡/ Linux','AZ-900/AWS CCP','AZ-104/架構','IaC Terraform','FinOps'],網絡保安:['CCST/Security+','防火牆/VPN','SIEM/事件應變','CISSP/CISM'],數據AI:['SQL/Python','統計/ML 基礎','AI-901/DP-900','MLOps/治理'],DevOps:['Linux/Git','Docker','Kubernetes CKA','CI/CD','可觀測性'],網絡:['CCNA','交換/路由進階','無線設計','CCNP'],系統分析:['需求分析','SQL/API 設計','架構/整合','TOGAF'],項目管理:['PMP 基礎','敏捷/Scrum','風險/採購','ITIL']};
 function cpdPage(){let done=store('tm_cpd',{}),certs=store('tm_certs',[]),today=hkToday();
  $('app').innerHTML=`<div class=card><h2>CPD / 學習路線</h2><p>HKQF/CEF 課程去官方查；呢度只係本機進度，唔保證合格/加薪。</p></div>
@@ -1071,7 +1096,7 @@ function addKb(){if(!$('kbT').value.trim())return alert('填標題');let kb=stor
 function delKb(i){let kb=store('tm_kb',[]);kb.splice(i,1);save('tm_kb',kb);budgetPage()}
 function addSat(){let s=store('tm_sat',[]);s.push({score:+$('satScore').value,note:$('satNote').value,at:new Date().toLocaleDateString('zh-HK')});save('tm_sat',s);budgetPage()}
 /* ===== 五項小步：匯出中心 / 保安跟進 / PWA安裝 / 分享 / 三語擴展 ===== */
-const EXPORT_GROUPS=[['資產與運維',['tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup','tm_cmdb_nodes','tm_cmdb_deps','tm_cmdb_sel','tm_oncall']],['紀錄與任務',['tm','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom','tm_major']],['商業',['tm_quote','tm_contracts','tm_suppliers','tm_budget','tm_idle_seats','tm_idle_res','tm_idle_th']],['保安與學習',['tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams','tm_watch','tm_ssvc','tm_ioc_records','tm_mcp','tm_bkmap','tm_accounts','tm_funding','tm_ci','tm_cpd_acts','tm_cpd_rules','tm_examwatch','tm_certs','tm_examplan','tm_opps','tm_radar_kw','tm_qual','tm_qual_target','tm_qual_docs']],['個人化與同步',['tm_prefs','tm_home','tm_tts','tm_syncmeta','tm_outbox','tm_offpack','tm_byo','tm_ai_answers']],['相片（較大）',['tm_photos']]];
+const EXPORT_GROUPS=[['資產與運維',['tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup','tm_cmdb_nodes','tm_cmdb_deps','tm_cmdb_sel','tm_oncall']],['紀錄與任務',['tm','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom','tm_major','tm_workflows','tm_audit','tm_sla']],['商業',['tm_quote','tm_contracts','tm_suppliers','tm_budget','tm_idle_seats','tm_idle_res','tm_idle_th']],['保安與學習',['tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams','tm_watch','tm_ssvc','tm_ioc_records','tm_mcp','tm_bkmap','tm_accounts','tm_funding','tm_dtspp','tm_ci','tm_cpd_acts','tm_cpd_rules','tm_examwatch','tm_certs','tm_examplan','tm_opps','tm_radar_kw','tm_qual','tm_qual_target','tm_qual_docs','tm_opendata']],['個人化與同步',['tm_prefs','tm_home','tm_tts','tm_syncmeta','tm_outbox','tm_offpack','tm_byo','tm_ai_answers','tm_scene','tm_ai_templates']],['相片（較大）',['tm_photos']]];
 function exportInventory(){let keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm'))keys.push(k)}
  return keys.map(k=>{let v=localStorage[k]||'';let n='';try{let j=JSON.parse(v);n=Array.isArray(j)?j.length+' 項':typeof j=='object'?'設定':''}catch(e){}
   return{key:k,bytes:new Blob([v]).size,count:n,sensitive:/byok|key|secret|password/i.test(k)}}).sort((a,b)=>b.bytes-a.bytes)}
@@ -1239,13 +1264,21 @@ function bkMapStats(rows,today){today=today||new Date().toISOString().slice(0,10
  return{total:rows.length,uncovered:rows.filter(x=>x.covered=='未覆蓋').length,partial:rows.filter(x=>x.covered=='部分覆蓋').length,
  testOverdue:rows.filter(x=>x.covered!='未覆蓋'&&(!x.lastTest||(x.nextTest&&x.nextTest<today))).length}}
 const IOC_SIGNS=['陌生帳戶/管理員帳戶突然出現','MFA 收到唔係自己發出嘅批准要求','檔案被加密/副檔名被改/出現勒索訊息','防毒/EDR 被停用或警報被刪','大量檔案外傳/異常外連流量','郵件自動轉寄規則被新增','登入地點/時間異常（深夜、陌生地區）','系統新增排程工作/服務/啟動項目','防火牆/VPN 設定被改而冇變更紀錄','備份被刪或備份工作突然失敗'];
+function patchState(x,now){now=now||Date.now();if(x.done&&x.verifyVersion)return'state:verified';
+ if(x.done)return'state:unverified';
+ if(x.holdUntil&&x.holdUntil>=new Date(now).toISOString().slice(0,10))return'state:held';
+ if(x.holdUntil)return'state:hold-expired';
+ return'state:open'}
+function patchStats(rows,now){rows=rows||[];let st=rows.map(x=>patchState(x,now));
+ return{verified:st.filter(x=>x=='state:verified').length,unverified:st.filter(x=>x=='state:unverified').length,
+ held:st.filter(x=>x=='state:held').length,holdExpired:st.filter(x=>x=='state:hold-expired').length}}
 function secDecSummary(){let ssvc=store('tm_ssvc',[]),mcp=store('tm_mcp',[]),bk=bkMapStats(store('tm_bkmap',[])),now=Date.now();
- return{ssvcOpen:ssvc.filter(x=>!x.done).length,ssvcOverdue:ssvc.filter(x=>!x.done&&x.dueAt&&x.dueAt<now).length,
+ return{patch:patchStats(ssvc,now),ssvcOpen:ssvc.filter(x=>!x.done).length,ssvcOverdue:ssvc.filter(x=>!x.done&&x.dueAt&&x.dueAt<now).length,
  mcpHigh:mcp.filter(x=>mcpRisk(x).level.startsWith('高風險')).length,bk}}
 function secDecPage(){let sum=secDecSummary(),watch=store('tm_watch',[]),km=store('tm_kev_match',null),ssvc=store('tm_ssvc',[]),mcp=store('tm_mcp',[]),bk=store('tm_bkmap',[]),ioc=store('tm_ioc_records',[]);
  let now=Date.now();
  $('app').innerHTML=`<div class=card><h2>保安決策</h2>
- <p>結論先行：SSVC 未完成 <b>${sum.ssvcOpen}</b> 項（逾期 <b>${sum.ssvcOverdue}</b>）· MCP 高風險啟用中 <b>${sum.mcpHigh}</b> 個 · SaaS/身份未覆蓋備份 <b>${sum.bk.uncovered}</b> 項、還原測試逾期/未做 <b>${sum.bk.testOverdue}</b> 項。</p>
+ <p>結論先行：SSVC 未完成 <b>${sum.ssvcOpen}</b> 項（逾期 <b>${sum.ssvcOverdue}</b>）· 已驗證修補 <b>${sum.patch.verified}</b> · 待補驗證證據 <b>${sum.patch.unverified}</b> · 暫緩中 <b>${sum.patch.held}</b>${sum.patch.holdExpired?' · 🔴 暫緩到期未覆核 <b>'+sum.patch.holdExpired+'</b>':''} · MCP 高風險啟用中 <b>${sum.mcpHigh}</b> 個 · SaaS/身份未覆蓋備份 <b>${sum.bk.uncovered}</b> 項、還原測試逾期/未做 <b>${sum.bk.testOverdue}</b> 項。</p>
  <p><small>漏洞配對用 CISA KEV（已知被利用漏洞）＋ FIRST EPSS（被利用機率）免費 feed，撳掣先查；SSVC 四問係參考決策模型，<b>唔係香港法例、唔係掃描結果</b>。登記冊同覆蓋地圖只係檢查記錄，唔冒充真備份。</small></p></div>
  <details class=card open><summary><b>1. 漏洞配對資產＋SSVC 修補決策時鐘</b></summary>
  <h4>產品關注清單（配對關鍵字）</h4>
@@ -1261,7 +1294,20 @@ function secDecPage(){let sum=secDecSummary(),watch=store('tm_watch',[]),km=stor
  <label>④ 業務影響？<select id=ssvcImpact><option value=high>高（核心服務/大量資料）</option><option value=med selected>中</option><option value=low>低</option></select></label>
  <button onclick="addSsvc()">計算並儲存決定</button></p>
  <p><small>Act＝24 小時內、Attend＝7 日內、Track＝30 日內跟進（本機決策時鐘，唔係法例死線）。</small></p>
- ${ssvc.map((x,i)=>{let left=x.dueAt?Math.ceil((x.dueAt-now)/864e5):null;return `<p>${x.done?'✅':(left<0?'🔴 逾期 '+(-left)+' 日':'⏳ 剩 '+left+' 日')} <b style="color:${esc(x.color)}">${esc(x.level)}</b> ${esc(x.cve)} <small>決定 ${esc(new Date(x.at).toLocaleDateString('zh-HK'))} · 限期 ${esc(new Date(x.dueAt).toLocaleDateString('zh-HK'))}</small> ${x.done?'':`<button onclick="doneSsvc(${i})">標記已處理</button>`}<button onclick="delSsvc(${i})">刪除</button></p>`}).join('')||'<p>暫無 SSVC 決定紀錄</p>'}
+ ${ssvc.map((x,i)=>{let left=x.dueAt?Math.ceil((x.dueAt-now)/864e5):null,ps=patchState(x,now);
+  let badge=ps=='state:verified'?'✅ 已驗證':ps=='state:unverified'?'🟡 已標完成但未有驗證證據（唔算閉環）':ps=='state:held'?'⏸ 暫緩至 '+esc(x.holdUntil):ps=='state:hold-expired'?'🔴 暫緩到期未覆核（自動重開跟進）':(left<0?'🔴 逾期 '+(-left)+' 日':'⏳ 剩 '+left+' 日');
+  return `<div style="border-top:1px solid #8883;padding:6px 0"><p>${badge} <b style="color:${esc(x.color)}">${esc(x.level)}</b> ${esc(x.cve)} <small>決定 ${esc(new Date(x.at).toLocaleDateString('zh-HK'))} · 限期 ${esc(new Date(x.dueAt).toLocaleDateString('zh-HK'))}${x.ring?' · 環：'+esc(x.ring):''}${x.verifyVersion?'<br>修復後版本/build：'+esc(x.verifyVersion)+' · 驗證：'+esc(x.verifyMethod||'-')+' · '+esc(x.verifiedAt||''):''}${x.holdReason?'<br>暫緩理由：'+esc(x.holdReason)+(x.rollback?' · 回滾：'+esc(x.rollback):''):''}</small></p>
+  ${ps!='state:verified'?`<p><input id=pvVer${i} placeholder="修復後版本/build（必填）" aria-label="修復後版本" style="width:34%">
+   <select id=pvMethod${i} aria-label="驗證方式"><option>版本截圖核對</option><option>掃描複檢</option><option>廠商 build 對照</option><option>其他證據</option></select>
+   <select id=pvRing${i} aria-label="部署環"><option value=試點>試點環</option><option value=全量>全量</option></select>
+   <button onclick="verifySsvc(${i})">✔ 驗證完成先關閉</button></p>
+   <p><input id=pvHold${i} placeholder="暫緩理由（壞 patch/相容問題…）" aria-label="暫緩理由" style="width:34%">
+   <label>覆核日<input id=pvHoldUntil${i} type=date aria-label="暫緩覆核日"></label>
+   <input id=pvRollback${i} placeholder="回滾安排" aria-label="回滾安排" style="width:24%">
+   <button onclick="holdSsvc(${i})">⏸ 暫緩</button> <button onclick="delSsvc(${i})">刪除</button></p>`
+  :`<p><button onclick="reopenSsvc(${i})">重開</button><button onclick="delSsvc(${i})">刪除</button></p>`}</div>`}).join('')||'<p>暫無 SSVC 決定紀錄</p>'}
+ <p><button onclick="exportPatchEvidence()">⬇ 匯出修補驗證證據包（Markdown）</button>
+ <small>完成唔等於修復：填修復後版本/build＋驗證方式先可關閉；壞 patch 可暫緩但要寫理由同覆核日，到期未覆核自動標紅重開。平台只做本機記錄，唔自動部署 patch。</small></p>
  <h4>入侵跡象檢查清單（防禦用）</h4>
  ${IOC_SIGNS.map((s,i)=>`<p><label><input type=checkbox id=ioc${i}> ${esc(s)}</label></p>`).join('')}
  <p><input id=iocNote placeholder="備註（唔好入密碼/個人資料）" style="width:60%"><button onclick="saveIoc()">儲存今次檢查</button></p>
@@ -1314,7 +1360,18 @@ function addSsvc(){let cve=$('ssvcCve').value.trim();if(!cve)return alert('填 C
  let o=ssvcOutcome(a),s=store('tm_ssvc',[]);
  s.unshift({cve:cve.slice(0,80),...a,level:o.level,color:o.color,score:o.score,at:Date.now(),dueAt:Date.now()+o.days*864e5,done:false});
  save('tm_ssvc',s);secDecPage()}
-function doneSsvc(i){let s=store('tm_ssvc',[]);s[i].done=true;save('tm_ssvc',s);secDecPage()}
+function verifySsvc(i){let v=$('pvVer'+i).value.trim();if(!v)return alert('要填修復後版本/build 先可關閉——工單標完成唔等於已驗證修復。');
+ let s=store('tm_ssvc',[]);s[i].done=true;s[i].verifyVersion=v.slice(0,120);s[i].verifyMethod=$('pvMethod'+i).value;
+ s[i].ring=$('pvRing'+i).value;s[i].verifiedAt=hkToday();s[i].holdUntil='';save('tm_ssvc',s);secDecPage()}
+function holdSsvc(i){let r=$('pvHold'+i).value.trim(),u=$('pvHoldUntil'+i).value;
+ if(!r||!u)return alert('暫緩要寫理由同覆核日，唔可以無限期擱置。');
+ let s=store('tm_ssvc',[]);s[i].done=false;s[i].holdReason=r.slice(0,200);s[i].holdUntil=u;
+ s[i].rollback=$('pvRollback'+i).value.slice(0,200);save('tm_ssvc',s);secDecPage()}
+function reopenSsvc(i){let s=store('tm_ssvc',[]);s[i].done=false;s[i].verifyVersion='';s[i].verifiedAt='';save('tm_ssvc',s);secDecPage()}
+function patchEvidenceMd(rows){rows=rows||store('tm_ssvc',[]);
+ return '# 修補驗證證據包\n\n匯出：'+hkToday()+'（本機記錄，唔係掃描報告）\n\n'+
+ rows.map(x=>'## '+x.cve+' — '+x.level+'\n- 狀態：'+patchState(x).replace('state:','')+'\n- 修復後版本/build：'+(x.verifyVersion||'未填')+'\n- 驗證方式：'+(x.verifyMethod||'未填')+'\n- 部署環：'+(x.ring||'未填')+'\n- 驗證日：'+(x.verifiedAt||'未驗證')+(x.holdReason?'\n- 暫緩：'+x.holdReason+'（覆核 '+(x.holdUntil||'-')+'，回滾 '+(x.rollback||'未填')+'）':'')).join('\n\n')}
+function exportPatchEvidence(){dl('techmate-patch-evidence.md',patchEvidenceMd(),'text/markdown')}
 function delSsvc(i){let s=store('tm_ssvc',[]);s.splice(i,1);save('tm_ssvc',s);secDecPage()}
 function saveIoc(){let signs=IOC_SIGNS.filter((s,i)=>$('ioc'+i)&&$('ioc'+i).checked);
  let r=store('tm_ioc_records',[]);r.unshift({at:Date.now(),signs,note:$('iocNote').value.slice(0,200)});
@@ -1346,13 +1403,16 @@ const FUND_SEED=[
  {name:'研究人才庫（加速計劃類別）',org:'創新科技署 ITF',url:'https://www.itf.gov.hk',status:'接受申請',deadline:'',verified:'2026-12-21',note:'申請指南（2025-11）列全年接受；只限獲新型工業加速計劃資助公司，其他類別另查指南。'},
  {name:'新型工業化及科技培訓計劃 NITTP',org:'創新科技署/職訓局',url:'https://www.itf.gov.hk',status:'待核實',deadline:'',verified:'',note:'舊指南列全年接受（視撥款）、開課至少五星期前申請；用之前去官方核實最新狀態。'},
  {name:'STEM 實習計劃',org:'創新科技署 ITF',url:'https://www.itf.gov.hk',status:'待核實',deadline:'',verified:'',note:'申請期同名額以官方公布為準。'},
- {name:'數碼轉型支援先導計劃 DTSPP',org:'數碼港',url:'https://www.cyberport.hk',status:'待核實',deadline:'',verified:'',note:'期數、行業範圍同指定方案清單以數碼港公布為準，唔好用舊期資料。'},
+ {name:'優化數碼轉型支援先導計劃 DTSPP 2.0',org:'數字政策辦公室/數碼港',url:'https://dtspp.cyberport.hk',status:'分批申請',deadline:'',verified:'2026-12-22',note:'2026-12-11 提前推出：全行業合資格中小企、1（政府）:3（企業）配對、上限 HK$25,000、至少一萬家受惠；供應商即日起交方案（優先網絡保安），2027-01 起優先邀請已完成社區 AI 保安掃描嘅中小企申請。資格/方案/日期以數碼港官方為準。'},
  {name:'數碼港創意微型基金 CCMF',org:'數碼港',url:'https://www.cyberport.hk',status:'待核實',deadline:'',verified:'',note:'分批截止，下一批日期去官方核實。'},
  {name:'數碼港培育計劃 CIP',org:'數碼港',url:'https://www.cyberport.hk',status:'待核實',deadline:'',verified:'',note:'分批申請，資格同資助額以官方為準。'},
  {name:'香港科技園培育計劃',org:'香港科技園',url:'https://www.hkstp.org',status:'待核實',deadline:'',verified:'',note:'分批申請，計劃類別同截止去官方核實。'},
  {name:'BUD 專項基金',org:'工業貿易署/生產力局',url:'https://www.hkpc.org',status:'待核實',deadline:'',verified:'',note:'市場範圍、配對比例同累計上限以官方指南為準。'},
  {name:'持續進修基金 CEF',org:'在職家庭及學生資助事務處',url:'https://www.wfsfaa.gov.hk',status:'待核實',deadline:'',verified:'',note:'可獲發還款項課程名單同上限以官方為準。'}];
-function fundingRows(){let r=store('tm_funding',null);if(!Array.isArray(r)){r=JSON.parse(JSON.stringify(FUND_SEED));save('tm_funding',r)}return r}
+function fundingRows(){let r=store('tm_funding',null);if(!Array.isArray(r)){r=JSON.parse(JSON.stringify(FUND_SEED));save('tm_funding',r);return r}
+ let seed=FUND_SEED.find(x=>x.name.includes('DTSPP')),changed=false;
+ r=r.map(x=>{if(x.name.includes('DTSPP')&&x.status=='待核實'&&(!x.verified||x.verified<'2026-12-22')){changed=true;return JSON.parse(JSON.stringify(seed))}return x});
+ if(changed)save('tm_funding',r);return r}
 function fundingStatus(x,today){today=today||hkToday();let age=x.verified?daysBetween(x.verified,today):null;
  let left=x.deadline?daysBetween(today,x.deadline):null,stale=age===null||age>90;
  if(x.status=='已停收新申請')return{badge:'⛔ 已停收新申請',color:'#dc2626',stale,age,left};
@@ -1387,8 +1447,20 @@ function ciVerdict(checks){checks=checks||[];
  if(checks[0]&&checks[2])return'未收到通知但屬八大界別必要服務：可能被指定，建議預先準備管理單位、計劃同通報流程。';
  if(checks[3])return'供應商身份：條例義務主要喺指定營運者，但合約保安/通報要求可能傳落嚟，查合約條款。';
  return'暫未見直接適用跡象；界別內機構唔等於自動係營運者，以書面指定通知為準。'}
+const DTSPP_DOCS_SME=['公司印章','有效商業登記證副本','近三個月 MPF 證明（顯示機構名同員工人數）','簽署人身份證/護照（核實用，唔好上傳入平台）','公司註冊處周年申報表 NAR1 或商業登記表格 1(a)/1(c) 副本'];
+const DTSPP_DOCS_NGO=['機構印章','稅務條例第 88 條免稅確認副本（如適用）'];
+function dtsppGrant(spend){spend=Math.max(0,+spend||0);let grant=Math.min(25000,Math.floor(spend/4));
+ return{spend,grant,own:spend-grant,full:spend>=100000}}
+function dtsppEligible(x){x=x||{};let reasons=[];
+ if(x.kind=='ngo'){if(!x.s88)reasons.push('NGO 要係第 88 條免稅慈善機構/信託')}
+ else{let n=+x.staff;if(!n)reasons.push('填員工人數');
+  else if(x.kind=='mfg'&&n>=100)reasons.push('製造業要少於 100 人');
+  else if(x.kind!='mfg'&&n>=50)reasons.push('非製造業要少於 50 人')}
+ if(!x.personal)reasons.push('要有經互聯網存取、處理大量個人資料嘅高風險系統（網站/API/流動後端）');
+ return{ok:!reasons.length,reasons}}
 function hkCompPage(){let rows=fundingRows(),sum=fundingSummary(rows),ci=store('tm_ci',{checks:[],designation:'',aware:'',serious:false,evidence:[]});
  let miles=ciMilestones(ci.designation),clock=ciIncidentClock(ci.aware,ci.serious),today=hkToday();
+ let dt=store('tm_dtspp',{kind:'sme',staff:'',s88:false,personal:false,docs:[],spend:100000,scan:'未申請'}),dtEl=dtsppEligible(dt),dtG=dtsppGrant(dt.spend),dtDocs=dt.kind=='ngo'?DTSPP_DOCS_NGO:DTSPP_DOCS_SME;
  let fmtT=iso=>new Date(iso).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong',hour12:false});
  $('app').innerHTML=`<div class=card><h2>香港期限 / 合規</h2>
  <p>結論先行：資助計劃 ${sum.total} 項，核實未過期 ${sum.fresh} 項、<b>待重新核實 ${sum.stale} 項</b>、已停收 ${sum.closed} 項、30 日內截止 ${sum.soon} 項。核實超過 90 日自動降級，唔用舊資料計數。</p>
@@ -1407,7 +1479,26 @@ function hkCompPage(){let rows=fundingRows(),sum=fundingSummary(rows),ci=store('
  <button onclick="fundAdd()">加入追蹤</button><button onclick="fundReseed()">補回預設計劃</button></p>
  <p><small>撳「今日已核實官方」前請真係開官方頁確認狀態同截止，先好更新；咁個狀態牌先有意義。</small></p>
  </details>
- <details class=card><summary><b>2. 《保護關鍵基礎設施（電腦系統）條例》合規時鐘（第 653 章，2026-01-01 生效）</b></summary>
+ <details class=card open><summary><b>2. DTSPP 2.0＋社區 AI 保安掃描「申請就緒包」</b></summary>
+ <p>次序卡：<b>先掃描、後資助</b>——2026-12-01 起合資格中小企/NGO 可申請免費一次性 AI 保安掃描＋整改後複檢；2027-01 起數碼港優先邀請已完成掃描嘅中小企申請 DTSPP 2.0（1:3 配對、上限 HK$25,000）。完成掃描唔保證獲批，修補費用自理。</p>
+ <p><small>2026-12-22 核實官方：<a href="https://www.info.gov.hk/gia/general/202612/11/P2026121100719.htm" target=_blank rel=noopener>政府新聞公報（2026-12-11）</a> · <a href="https://www.hkcert.org/service/community-ai-security-scanning-programme" target=_blank rel=noopener>HKCERT 社區 AI 保安掃描計劃</a> · <a href="https://dtspp.cyberport.hk" target=_blank rel=noopener>數碼港 DTSPP</a>。申請只經官方，平台唔代交；唔好經中介俾錢「包批」，唔好交身份證副本俾陌生人。</small></p>
+ <h4>資格自查（只係自查，批唔批以官方審核為準）</h4>
+ <p><label>機構類別<select id=dtKind><option value=sme ${dt.kind=='sme'?'selected':''}>中小企（非製造業 &lt;50 人）</option><option value=mfg ${dt.kind=='mfg'?'selected':''}>中小企（製造業 &lt;100 人）</option><option value=ngo ${dt.kind=='ngo'?'selected':''}>NGO（第 88 條）</option></select></label>
+ <label>員工人數<input id=dtStaff type=number min=0 value="${esc(dt.staff)}" style="width:90px"></label>
+ <label><input type=checkbox id=dtS88 ${dt.s88?'checked':''}> 第 88 條免稅</label>
+ <label><input type=checkbox id=dtPersonal ${dt.personal?'checked':''}> 有對外系統處理大量個人資料</label></p>
+ <p><label>掃描進度<select id=dtScan>${['未申請','已申請','已完成掃描','已修補待複檢','已完成複檢'].map(o=>`<option ${dt.scan==o?'selected':''}>${o}</option>`).join('')}</select></label>
+ <button onclick="dtsppSave()">儲存自查</button></p>
+ <p>${dtEl.ok?'✅ 自查符合基本條件（官方審核為準）':'⚠ 未符合/未填齊：'+esc(dtEl.reasons.join('；'))}</p>
+ <h4>文件清單（親身簽參與協議時帶，唔好上傳入平台）</h4>
+ ${dtDocs.map((d,i)=>`<p><label><input type=checkbox id=dtd${i} ${dt.docs&&dt.docs[i]?'checked':''} onchange="dtsppSave(true)"> ${esc(d)}</label></p>`).join('')}
+ <h4>配對金額試算（1 政府 : 3 企業，上限 HK$25,000）</h4>
+ <p><label>合資格開支 HK$<input id=dtSpend type=number min=0 step=1000 value="${esc(dt.spend)}" style="width:130px"></label>
+ <button onclick="dtsppSave()">試算</button></p>
+ <p>政府資助約 <b>HK$${dtG.grant.toLocaleString()}</b> · 企業自付約 <b>HK$${dtG.own.toLocaleString()}</b>${dtG.full?'（已達上限；開支 HK$100,000 先攞盡）':'（開支達 HK$100,000 先攞盡 HK$25,000，唔好為攞盡而買唔需要嘅方案）'}<br>
+ <small>試算假設開支全屬合資格；方案要係數碼港核准嘅現成 AI/網絡保安方案，價格同資格以官方為準。</small></p>
+ </details>
+ <details class=card><summary><b>3. 《保護關鍵基礎設施（電腦系統）條例》合規時鐘（第 653 章，2026-01-01 生效）</b></summary>
  <h4>適用性自查（非法律意見）</h4>
  ${CI_CHECKS.map((c,i)=>`<p><label><input type=checkbox id=cic${i} ${ci.checks&&ci.checks[i]?'checked':''}> ${esc(c)}</label></p>`).join('')}
  <p><button onclick="ciSave()">儲存自查</button></p>
@@ -1444,6 +1535,12 @@ function ciSave(quiet){let ci=store('tm_ci',{});
  if($('ciAware'))ci.aware=$('ciAware').value;
  if($('ciSerious'))ci.serious=$('ciSerious').checked;
  save('tm_ci',ci);if(!quiet)hkCompPage()}
+function dtsppSave(quiet){let dt=store('tm_dtspp',{});
+ if($('dtKind')){dt.kind=$('dtKind').value;dt.staff=$('dtStaff').value;dt.s88=$('dtS88').checked;
+ dt.personal=$('dtPersonal').checked;dt.scan=$('dtScan').value;dt.spend=+$('dtSpend').value||0}
+ let docs=dt.kind=='ngo'?DTSPP_DOCS_NGO:DTSPP_DOCS_SME;
+ dt.docs=docs.map((d,i)=>!!($('dtd'+i)&&$('dtd'+i).checked));
+ save('tm_dtspp',dt);if(!quiet)hkCompPage()}
 /* 考試退役追蹤 + CPD 規則引擎（共用證書紀錄 tm_certs） */
 const EXAM_SEED=[
  {code:'MS-900',name:'Microsoft 365 Fundamentals',retire:'2026-03-31',successor:'AB-900（最接近，官方未定正式替代）',verified:'2026-12-21'},
@@ -1982,6 +2079,7 @@ ${x.mitigated?'✓ 已緩解 '+esc(x.mitigated):`<button onclick="majorStamp('${
 ${x.resolved?'✓ 已解決 '+esc(x.resolved):`<button onclick="majorStamp('${x.id}','resolved')">已解決</button>`}
 <button onclick="majorCopyUpdate('${x.id}')">產生對外更新範本</button>
 <button onclick="majorExport('${x.id}')">匯出覆盤 Markdown</button>
+<button onclick="handover('opsloop','${x.id}')">🔗 交接連結/QR</button>
 <button onclick="majorDel('${x.id}')">刪除</button></p>
 <textarea id="upd-${x.id}" rows=6 style="width:100%" aria-label="對外更新範本" placeholder="撳上面個掣產生更新範本，核對後先貼出去"></textarea>
 <h4>時間線</h4>
@@ -2135,9 +2233,299 @@ function syncExtraHtml(){let pre=store('tm_preimport',null),byo=store('tm_byo',{
  <li>合併預覽逐組揀，預設保留本機，唔會靜靜覆蓋。</li></ol>
  <p><small>日後真自動同步（Drive/OneDrive app-folder OAuth、端到端加密先上傳、token 只存裝置）要 Matthew 一次授權先接，呢版<b>冇接任何帳戶、冇上傳</b>。</small></p></details>`}
 
+
+/* ===== 9項第2批：開放數據未來計劃 / 資產財務生命週期 / 工作流自動化+審計 ===== */
+/* --- 3. 開放數據未來計劃追蹤（官方計劃頁連結 + 用戶關注清單 + CKAN 對照，唔刮取計劃文件扮即時） --- */
+function odData(){let d=store('tm_opendata',{watch:[],items:[]});if(!Array.isArray(d.watch))d.watch=[];if(!Array.isArray(d.items))d.items=[];return d}
+function odStatus(x,today){today=today||hkToday();let yr=+String(today).slice(0,4);
+ if(x.status=='已上架')return['🟢 已上架',0];
+ if(x.status=='取消')return['⚪ 已取消',4];
+ if(x.status=='延期')return['🟠 已延期',2];
+ if(x.plannedYear&&+x.plannedYear<yr)return['🔴 計劃年份已過，未見上架（去官方核實）',1];
+ if(x.plannedYear&&+x.plannedYear==yr)return['🟡 今年計劃上架',2];
+ return['🔵 未來計劃',3]}
+function odSummary(d,today){let items=d.items||[];return{total:items.length,watch:(d.watch||[]).length,
+ live:items.filter(x=>x.status=='已上架').length,
+ overdue:items.filter(x=>odStatus(x,today)[1]==1).length,
+ thisYear:items.filter(x=>odStatus(x,today)[0].includes('今年')).length}}
+function openDataHtml(){let d=odData(),sum=odSummary(d);
+ return `<details class=card><summary><b>🗂 開放數據未來計劃追蹤（2027–2029）</b> — 關注 ${sum.watch} 個部門 · 追蹤 ${sum.total} 項 · 已上架 ${sum.live} · 逾期未見 ${sum.overdue}</summary>
+ <p>各局/部門每年公布「年度整合開放數據計劃」，列出已開放同未來三年將開放嘅數據；2027–2029 計劃已喺 2026 年 12 月陸續公布（2026-12-22 核實數字政策辦公室計劃頁）。呢度係你嘅關注清單，唔會自動刮取計劃文件；上架與否撳「CKAN 對照」查 DATA.GOV.HK 目錄，或者開官方計劃頁核實。</p>
+ <p>${L('https://www.digitalpolicy.gov.hk/en/about_us/consolidated_annual_open_data_plans/','數字政策辦公室：年度整合開放數據計劃')} · ${L('https://data.gov.hk/tc-data/dataset','DATA.GOV.HK 數據集目錄')}</p>
+ <p><b>關注部門</b> <input id=odDept placeholder="例：運輸署" aria-label="關注部門"><button onclick="odAddWatch()">加關注</button><br>
+ ${d.watch.map((w,i)=>`<span>${esc(w)} <button onclick="odDelWatch(${i})" aria-label="移除關注 ${esc(w)}">✕</button></span>`).join(' ')||'<small>未加關注部門</small>'}</p>
+ <p><b>加追蹤項目</b>（照官方計劃文件填）<br>
+ <input id=odItemDept placeholder="部門" aria-label="項目部門"><input id=odTitle placeholder="計劃數據集名稱" aria-label="計劃數據集名稱">
+ <label>計劃年份 <select id=odYear><option>2027</option><option>2028</option><option>2029</option></select></label>
+ <input id=odUrl placeholder="官方計劃頁連結（選填）" aria-label="官方連結" style="width:min(280px,90%)">
+ <button onclick="odAddItem()">加入追蹤</button></p>
+ ${d.items.map((x,i)=>{let st=odStatus(x);return `<p>${st[0]} <b>${esc(x.title)}</b>（${esc(x.dept)} · 計劃 ${esc(x.plannedYear)}）${x.checked?' <small>上次 CKAN 對照 '+esc(x.checked)+(x.ckanCount!=null?'：目錄搵到 '+x.ckanCount+' 項相近':'')+'</small>':''}
+ <label>狀態 <select onchange="odSetStatus(${i},this.value)">${['計劃中','已上架','延期','取消'].map(v=>`<option ${x.status==v?'selected':''}>${v}</option>`).join('')}</select></label>
+ <button onclick="odCkan(${i})">CKAN 對照上架</button>${x.url?' '+L(x.url,'官方計劃')+'':''} <button onclick="odDelItem(${i})">刪除</button></p>`}).join('')||'<p>暫無追蹤項目：開上面官方計劃頁，揀你關心嘅數據集加入嚟。</p>'}
+ <p><small>CKAN 對照只係用名稱搜尋 DATA.GOV.HK 目錄（package_search），搵到相近唔等於嗰個計劃數據集已上架，要開目錄頁核對部門同內容；連唔到會如實講，唔扮已查。</small></p></details>`}
+function odAddWatch(){let v=$('odDept').value.trim().slice(0,40);if(!v)return alert('請填部門');let d=odData();if(!d.watch.includes(v))d.watch.push(v);save('tm_opendata',d);govPage()}
+function odDelWatch(i){let d=odData();d.watch.splice(i,1);save('tm_opendata',d);govPage()}
+function odAddItem(){let t=$('odTitle').value.trim().slice(0,100);if(!t)return alert('請填計劃數據集名稱');
+ let u=$('odUrl').value.trim();if(u&&!/^https:\/\//.test(u))return alert('官方連結要 https:// 開頭');
+ let d=odData();d.items.unshift({dept:$('odItemDept').value.trim().slice(0,40)||'未填部門',title:t,plannedYear:$('odYear').value,status:'計劃中',url:u.slice(0,300),checked:'',ckanCount:null});
+ save('tm_opendata',d);govPage()}
+function odSetStatus(i,v){let d=odData();d.items[i].status=v;save('tm_opendata',d);govPage()}
+function odDelItem(i){let d=odData();d.items.splice(i,1);save('tm_opendata',d);govPage()}
+async function odCkan(i){let d=odData(),x=d.items[i];if(!x)return;
+ try{let r=await fetch('https://data.gov.hk/tc-data/api/3/action/package_search?rows=5&q='+encodeURIComponent(x.title));
+  if(!r.ok)throw 0;let j=await r.json();let n=j?.result?.count;
+  if(typeof n!='number')throw 0;
+  x.checked=hkToday();x.ckanCount=n;save('tm_opendata',d);govPage();
+  alert(n?'CKAN 目錄搵到 '+n+' 項相近數據集，唔等於已上架，請開 DATA.GOV.HK 核對部門同內容，確認先改狀態做「已上架」。':'CKAN 目錄未搵到相近數據集，可能未上架或名稱唔同，去官方計劃頁核實。');
+ }catch(e){alert('CKAN 對照連唔到（網絡/CORS），未有查到，唔好當未上架；用官方連結人手查。')}}
+/* --- 4. 資產財務生命週期（直線折舊/TCO/更換預算/處置證據；管理估算，唔係會計帳） --- */
+function assetFin(x,today){today=today||hkToday();let cost=+x.cost||0,life=+x.lifeYears||0,salv=Math.min(+x.salvage||0,cost),maint=+x.maintYear||0;
+ let ageDays=x.buyDate?daysBetween(x.buyDate,today):null;
+ let ageYears=ageDays===null?null:Math.max(0,ageDays/365.25);
+ let annual=(cost>0&&life>0)?(cost-salv)/life:0;
+ let accum=ageYears===null?null:Math.min(cost-salv,annual*ageYears);
+ let book=accum===null?null:Math.max(salv,cost-accum);
+ let tco=ageYears===null?cost:cost+maint*ageYears;
+ let replaceYear=(x.buyDate&&life>0)?+x.buyDate.slice(0,4)+life:null;
+ return{cost,life,salv,maint,ageYears,annual,accum,book,tco,replaceYear,
+  disposed:x.status=='已處置',evidenceOk:!!(x.disposal&&x.disposal.date&&x.disposal.method&&x.disposal.evidence)}}
+function finSummary(list,today){today=today||hkToday();let yr=+today.slice(0,4);
+ let rows=(list||[]).map(x=>({x,f:assetFin(x,today)}));
+ let active=rows.filter(r=>!r.f.disposed),withCost=active.filter(r=>r.f.cost>0);
+ let budget={};[1,2,3].forEach(o=>{budget[yr+o]=withCost.filter(r=>r.f.replaceYear!==null&&r.f.replaceYear<=yr+o&&(o==1||r.f.replaceYear>yr+o-1)).reduce((a,r)=>a+r.f.cost,0)});
+ return{total:rows.length,withCost:withCost.length,
+  cost:withCost.reduce((a,r)=>a+r.f.cost,0),
+  book:withCost.reduce((a,r)=>a+(r.f.book||0),0),
+  annual:withCost.reduce((a,r)=>a+r.f.annual,0),
+  maint:withCost.reduce((a,r)=>a+r.f.maint,0),
+  tco:withCost.reduce((a,r)=>a+r.f.tco,0),
+  budget,disposed:rows.filter(r=>r.f.disposed).length,
+  disposedNoEvidence:rows.filter(r=>r.f.disposed&&!r.f.evidenceOk).length}}
+function money(n){return 'HK$'+Math.round(+n||0).toLocaleString('en-HK')}
+function assetFinHtml(a){let sum=finSummary(a),yrs=Object.keys(sum.budget);
+ return `<details class=card><summary><b>💰 資產財務生命週期</b> — 有成本紀錄 ${sum.withCost}/${sum.total} 項 · 賬面值約 ${money(sum.book)} · 年折舊約 ${money(sum.annual)}</summary>
+ <p>直線折舊管理估算，<b>唔係會計帳、唔代替審計</b>；金額自己入，唔好入銀行/卡資料。TCO＝購置成本＋年保養費×已用年數。</p>
+ <p>購置總成本 ${money(sum.cost)} · 賬面值 ${money(sum.book)} · 年折舊 ${money(sum.annual)} · 年保養 ${money(sum.maint)} · 累計 TCO 約 ${money(sum.tco)}</p>
+ <p><b>未來三年更換預算估算</b>（按購置年份＋使用年限，用原成本計；下年包埋已逾期未換）：${yrs.map(y=>y+' 年 '+money(sum.budget[y])).join(' · ')}</p>
+ ${sum.disposed?`<p>已處置 ${sum.disposed} 項${sum.disposedNoEvidence?'，其中 <b>'+sum.disposedNoEvidence+' 項未齊處置證據</b>（日期/方式/證明備註）':''}。</p>`:''}
+ <p><label>揀資產 <select id=finId>${a.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}（${esc(x.id)}）</option>`).join('')}</select></label>
+ <button onclick="finLoad()">載入現有財務資料</button></p>
+ <p><label>購置成本 HK$ <input id=finCost type=number min=0 style="width:110px"></label>
+ <label>購置日期 <input id=finBuy type=date></label>
+ <label>使用年限 <input id=finLife type=number min=1 max=30 value=5 style="width:60px"> 年</label>
+ <label>殘值 HK$ <input id=finSalv type=number min=0 value=0 style="width:90px"></label>
+ <label>年保養費 HK$ <input id=finMaint type=number min=0 value=0 style="width:100px"></label>
+ <button onclick="finSave()">儲存財務資料</button></p>
+ <div class=wrap><table><tr><th>資產</th><th>成本</th><th>已用</th><th>年折舊</th><th>賬面值</th><th>TCO</th><th>預計更換</th><th>狀態</th></tr>
+ ${a.map(x=>{let f=assetFin(x);return `<tr><td>${esc(x.name)}</td><td>${f.cost?money(f.cost):'未填'}</td><td>${f.ageYears===null?'—':f.ageYears.toFixed(1)+' 年'}</td><td>${f.annual?money(f.annual):'—'}</td><td>${f.book===null?'—':money(f.book)}</td><td>${f.cost?money(f.tco):'—'}</td><td>${f.replaceYear||'—'}</td><td>${esc(x.status)}${f.disposed?(f.evidenceOk?'（證據齊）':'（證據未齊）'):''}</td></tr>`}).join('')}
+ </table></div>
+ <p><b>處置登記</b>（揀上面資產先）：<label>處置日期 <input id=finDispDate type=date></label>
+ <select id=finDispMethod aria-label="處置方式"><option>回收</option><option>捐贈</option><option>出售</option><option>銷毀</option><option>退回供應商</option></select>
+ <input id=finDispEvidence placeholder="證據備註：回收單編號/銷毀證明存放位置（唔好貼證件號碼）" style="width:min(340px,90%)">
+ <button onclick="finDispose()">登記處置</button></p>
+ <p><small>處置前記得抹除資料（磁碟銷毀/加密抹除）並留證明；呢度只存備註，證明文件自己保管。已處置資產唔會計入折舊同更換預算。</small></p>
+ <button onclick="finExport()">匯出財務生命週期 Markdown</button></details>`}
+function finFind(){let a=store('tm_assets',[]),id=$('finId')?.value;return[a,a.find(x=>x.id==id)]}
+function finLoad(){let[,x]=finFind();if(!x)return;$('finCost').value=x.cost||'';$('finBuy').value=x.buyDate||'';$('finLife').value=x.lifeYears||5;$('finSalv').value=x.salvage||0;$('finMaint').value=x.maintYear||0}
+function finSave(){let[a,x]=finFind();if(!x)return alert('先揀資產');
+ let cost=+$('finCost').value||0;if(cost<0)return alert('成本唔可以負數');
+ x.cost=cost;x.buyDate=$('finBuy').value;x.lifeYears=Math.min(30,Math.max(1,+$('finLife').value||5));
+ x.salvage=Math.min(cost,Math.max(0,+$('finSalv').value||0));x.maintYear=Math.max(0,+$('finMaint').value||0);
+ save('tm_assets',a);assets();alert('已儲存「'+x.name+'」財務資料')}
+function finDispose(){let[a,x]=finFind();if(!x)return alert('先揀資產');
+ if(!$('finDispDate').value)return alert('請填處置日期');
+ if(!$('finDispEvidence').value.trim())return alert('請填證據備註（回收單編號/證明存放位置），唔好貼證件號碼');
+ if(!confirm('登記「'+x.name+'」已處置？狀態會改做已處置，唔會計入折舊同更換預算。'))return;
+ x.status='已處置';x.disposal={date:$('finDispDate').value,method:$('finDispMethod').value,evidence:$('finDispEvidence').value.trim().slice(0,200)};
+ save('tm_assets',a);assets()}
+function finExport(){let a=store('tm_assets',[]),sum=finSummary(a);
+ let md='# 資產財務生命週期（管理估算，唔係會計帳）\n\n匯出：'+hkToday()+'\n\n- 有成本紀錄：'+sum.withCost+'/'+sum.total+'\n- 購置總成本：'+money(sum.cost)+'\n- 賬面值：'+money(sum.book)+'\n- 年折舊：'+money(sum.annual)+'\n- 年保養：'+money(sum.maint)+'\n- 累計 TCO：'+money(sum.tco)+'\n- 更換預算：'+Object.entries(sum.budget).map(([y,v])=>y+' 年 '+money(v)).join('；')+'\n\n| 資產 | 成本 | 購置 | 年限 | 賬面值 | TCO | 預計更換 | 狀態 | 處置證據 |\n|---|---|---|---|---|---|---|---|---|\n'
+ +a.map(x=>{let f=assetFin(x);return '| '+x.name+' | '+(f.cost?money(f.cost):'未填')+' | '+(x.buyDate||'-')+' | '+(f.life||'-')+' | '+(f.book===null?'-':money(f.book))+' | '+(f.cost?money(f.tco):'-')+' | '+(f.replaceYear||'-')+' | '+x.status+' | '+(x.disposal?(x.disposal.date+' '+x.disposal.method+' '+x.disposal.evidence):'-')+' |'}).join('\n')+'\n';
+ dl('techmate-asset-finance.md',md,'text/markdown')}
+/* --- 5. 本機工作流自動化規則 + 審計日誌（範本規則、dry-run、只開提醒、開頁先運行） --- */
+const WF_TPL={
+ asset_expiry:['資產到期提醒','資產到期日喺指定日數內（或已過）→ 開提醒',90],
+ contract_expiry:['合約到期提醒','合約到期日喺指定日數內（或已過）→ 開提醒',60],
+ cert_expiry:['證書到期提醒','證書到期日喺指定日數內（或已過）→ 開提醒',90],
+ backup_fail:['備份失敗跟進','匯入快照入面失敗嘅備份工作 → 開提醒',0],
+ sla_over:['SLA 超時跟進','進行中工單已超解決目標 → 開提醒',0],
+ ssvc_hold:['修補暫緩到期','壞 patch 暫緩覆核日到咗未覆核 → 開提醒',0]};
+function wfRules(){let r=store('tm_workflows',[]);return Array.isArray(r)?r:[]}
+function wfData(){return{assets:store('tm_assets',[]),contracts:store('tm_contracts',[]),certs:store('tm_certs',[]),
+ backup:store('tm_backup',[]),sla:store('tm_sla',[]),ssvc:store('tm_ssvc',[])}}
+function wfEvaluate(rule,data,today,now){today=today||hkToday();now=now||Date.now();let days=+rule.days||0,hits=[];
+ let within=d=>{let n=d?daysBetween(today,d):null;return n!==null&&n<=days};
+ if(rule.tpl=='asset_expiry')(data.assets||[]).filter(x=>x.status!='已處置'&&within(x.expiry)).forEach(x=>hits.push({key:'asset:'+x.id+':'+x.expiry,title:'資產到期跟進：'+x.name+'（到期 '+x.expiry+'）'}));
+ if(rule.tpl=='contract_expiry')(data.contracts||[]).filter(x=>within(x.expiry)).forEach(x=>hits.push({key:'contract:'+x.name+':'+x.expiry,title:'合約到期跟進：'+x.name+'（到期 '+x.expiry+'）'}));
+ if(rule.tpl=='cert_expiry')(data.certs||[]).filter(x=>within(x.expiry)).forEach(x=>hits.push({key:'cert:'+x.name+':'+x.expiry,title:'證書到期跟進：'+x.name+'（到期 '+x.expiry+'）'}));
+ if(rule.tpl=='backup_fail')(data.backup||[]).filter(x=>!/success|成功|ok/i.test(x.status||'')).forEach(x=>hits.push({key:'backup:'+x.job+':'+x.time,title:'備份失敗跟進：'+x.job+'（'+x.time+' '+x.status+'）'}));
+ if(rule.tpl=='sla_over')(data.sla||[]).filter(x=>!x.done&&typeof SLA!=='undefined'&&SLA[x.pri]&&(now-x.start)/60000>SLA[x.pri][1]).forEach(x=>hits.push({key:'sla:'+x.title+':'+x.start,title:'SLA 超時跟進：'+x.pri+' '+x.title}));
+ if(rule.tpl=='ssvc_hold')(data.ssvc||[]).filter(x=>x.holdUntil&&x.holdUntil<=today&&!x.verifiedAt).forEach(x=>hits.push({key:'ssvc:'+x.cve+':'+x.holdUntil,title:'修補暫緩到期覆核：'+x.cve+'（覆核日 '+x.holdUntil+'）'}));
+ return hits}
+function wfAudit(action,detail){let log=store('tm_audit',[]);if(!Array.isArray(log))log=[];
+ log.unshift({at:new Date().toISOString(),action,detail:String(detail||'').slice(0,200)});
+ save('tm_audit',log.slice(0,200))}
+function wfRunRule(rule,dry){let hits=wfEvaluate(rule,wfData()),today=hkToday(),created=0,skipped=0;
+ if(!dry){let rem=store('tm_reminders',[]),keys=new Set(rem.map(x=>x.wfKey).filter(Boolean));
+  hits.forEach(h=>{if(keys.has(h.key)){skipped++;return}
+   rem.push({title:h.title,date:today,time:'09:00',repeat:'',advance:0,done:false,wfKey:h.key});keys.add(h.key);created++});
+  if(created)save('tm_reminders',rem);
+  let rules=wfRules(),r=rules.find(x=>x.id==rule.id);if(r){r.lastRun=today;save('tm_workflows',rules)}}
+ wfAudit(dry?'dry-run':'run',(WF_TPL[rule.tpl]?.[0]||rule.tpl)+'：命中 '+hits.length+' 項'+(dry?'（只預覽，冇開提醒）':'，新開提醒 '+created+'，已存在略過 '+skipped));
+ return{hits,created,skipped}}
+function wfAutoRun(){if(window._wfAuto)return;window._wfAuto=1;
+ try{let on=wfRules().filter(r=>r.enabled);if(!on.length)return;
+  let today=hkToday(),ran=on.filter(r=>r.lastRun!=today);
+  ran.forEach(r=>wfRunRule(r,false));
+  if(ran.length)wfAudit('auto','開頁自動運行 '+ran.length+' 條規則（每日一次，唔係背景推送）');
+ }catch(e){}}
+function workflowHtml(){let rules=wfRules(),log=store('tm_audit',[]);
+ return `<details class=card><summary><b>⚙️ 本機工作流自動化規則</b> — ${rules.length} 條規則（啟用 ${rules.filter(r=>r.enabled).length}）· 審計日誌 ${log.length} 筆</summary>
+ <p>範本規則只會<b>開本機提醒</b>，唔會刪資料、唔會改設定、唔會對外發送。靜態版冇背景程序：啟用嘅規則喺<b>開頁時每日運行一次</b>，唔開頁就唔會行，唔係真推送。先 dry-run 睇命中邊啲，先好啟用。</p>
+ <p><label>範本 <select id=wfTpl>${Object.entries(WF_TPL).map(([k,v])=>`<option value="${k}">${v[0]} — ${v[1]}</option>`).join('')}</select></label>
+ <label>提前日數 <input id=wfDays type=number min=0 max=365 value=90 style="width:70px"></label>
+ <button onclick="wfAdd()">加規則（預設停用）</button></p>
+ ${rules.map((r,i)=>`<p>${r.enabled?'🟢 啟用':'⚪ 停用'} <b>${esc(WF_TPL[r.tpl]?.[0]||r.tpl)}</b>${WF_TPL[r.tpl]&&WF_TPL[r.tpl][2]?'（提前 '+r.days+' 日）':''}${r.lastRun?' · 上次運行 '+esc(r.lastRun):''}
+ <button onclick="wfDry(${i})">Dry-run 預覽</button><button onclick="wfRunNow(${i})">即刻運行</button>
+ <button onclick="wfToggle(${i})">${r.enabled?'停用':'啟用（開頁自動）'}</button><button onclick="wfDel(${i})">刪除</button></p>`).join('')||'<p>暫無規則：揀範本加一條，先 dry-run。</p>'}
+ <div id=wfOut></div>
+ <details><summary>審計日誌（最近 ${Math.min(log.length,30)} 筆，上限 200）</summary>
+ ${log.slice(0,30).map(x=>`<p><small>${esc(new Date(x.at).toLocaleString('zh-HK'))}</small> [${esc(x.action)}] ${esc(x.detail)}</p>`).join('')||'<p>暫無日誌</p>'}
+ <button onclick="wfAuditExport()">匯出審計日誌 Markdown</button></details></details>`}
+function wfAdd(){let tpl=$('wfTpl').value,rules=wfRules();
+ rules.push({id:'wf'+Date.now().toString(36),tpl,days:Math.min(365,Math.max(0,+$('wfDays').value||0)),enabled:false,lastRun:''});
+ save('tm_workflows',rules);wfAudit('add','加規則：'+(WF_TPL[tpl]?.[0]||tpl)+'（停用）');reminders()}
+function wfToggle(i){let rules=wfRules();rules[i].enabled=!rules[i].enabled;save('tm_workflows',rules);
+ wfAudit(rules[i].enabled?'enable':'disable',(WF_TPL[rules[i].tpl]?.[0]||rules[i].tpl));reminders()}
+function wfDel(i){let rules=wfRules(),r=rules.splice(i,1)[0];save('tm_workflows',rules);
+ wfAudit('delete','刪規則：'+(WF_TPL[r.tpl]?.[0]||r.tpl));reminders()}
+function wfDry(i){let r=wfRules()[i],res=wfRunRule(r,true);
+ $('wfOut').innerHTML=`<p><b>Dry-run：${esc(WF_TPL[r.tpl]?.[0]||r.tpl)} 命中 ${res.hits.length} 項</b>（冇開提醒、冇改資料）</p>`
+ +res.hits.map(h=>`<p>• ${esc(h.title)}</p>`).join('')}
+function wfRunNow(i){let r=wfRules()[i],res=wfRunRule(r,false);reminders();
+ alert('運行完成：命中 '+res.hits.length+' 項，新開提醒 '+res.created+' 項，已存在略過 '+res.skipped+' 項。')}
+function wfAuditExport(){let log=store('tm_audit',[]);
+ dl('techmate-audit-log.md','# TechMate HK 工作流審計日誌\n\n匯出：'+hkToday()+'（本機記錄）\n\n'+log.map(x=>'- '+x.at+' ['+x.action+'] '+x.detail).join('\n')+'\n','text/markdown')}
+
+/* ===== 9項第3批：SLA違約風險預測 / 情境模式 / 深連結+QR交接 / AI出處+範本管治（原創，本機） ===== */
+/* 6. SLA 違約風險預測：本機中位數，樣本不足老實講，唔自動改派 */
+function medianOf(a){if(!a.length)return null;let b=[...a].sort((x,y)=>x-y),m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2}
+function slaDurMin(x){let end=x.done&&x.end?x.end:Date.now(),paused=x.pausedMs||0;if(x.pauseStart)paused+=end-x.pauseStart;return Math.max(0,(end-x.start-paused)/60000)}
+function slaStats(tickets){let out={};['P1','P2','P3','P4'].forEach(p=>{let done=(tickets||[]).filter(x=>x.pri==p&&x.done&&x.end);
+ let durs=done.map(slaDurMin);out[p]={samples:done.length,medianMin:medianOf(durs),
+ breachPct:done.length?Math.round(durs.filter(d=>d>SLA[p][1]).length/done.length*100):null}});return out}
+function slaForecast(tickets,now){now=now||Date.now();let st=slaStats(tickets);
+ return (tickets||[]).filter(x=>!x.done).map(x=>{let target=SLA[x.pri][1];
+  let paused=x.pausedMs||0;if(x.pauseStart)paused+=now-x.pauseStart;
+  let elapsed=Math.max(0,(now-x.start-paused)/60000),s=st[x.pri];
+  let level,reason;
+  if(elapsed>=target){level='已超';reason='已用 '+Math.round(elapsed)+' 分，過咗解決目標 '+target+' 分'}
+  else if(s.samples<3){level='樣本不足';reason='同級完成工單得 '+s.samples+' 張（要 ≥3 先預測），而家已用目標 '+Math.round(elapsed/target*100)+'%'}
+  else{let proj=Math.max(elapsed,s.medianMin);
+   if(proj>=target){level='高';reason='同級中位數 '+Math.round(s.medianMin)+' 分已貼近/過目標 '+target+' 分（樣本 '+s.samples+'，歷史違約 '+s.breachPct+'%）'}
+   else if(elapsed>=s.medianMin*0.8&&proj>=target*0.8){level='中';reason='已用 '+Math.round(elapsed)+' 分，接近同級中位數 '+Math.round(s.medianMin)+' 分，目標 '+target+' 分（樣本 '+s.samples+'）'}
+   else{level='低';reason='已用 '+Math.round(elapsed)+' 分，同級中位數 '+Math.round(s.medianMin)+' 分，目標 '+target+' 分（樣本 '+s.samples+'）'}}
+  return{title:x.title,pri:x.pri,elapsedMin:Math.round(elapsed),targetMin:target,medianMin:s.medianMin==null?null:Math.round(s.medianMin),samples:s.samples,level,reason}})}
+function slaForecastHtml(sla){let st=slaStats(sla),fc=slaForecast(sla);
+ let icon={'已超':'🔴','高':'🔴','中':'🟡','低':'🟢','樣本不足':'⚪'};
+ return `<details><summary><b>SLA 違約風險預測（本機中位數）</b></summary>
+ <p><small>用同級已完成工單嘅解決時間中位數估算，樣本少過 3 張唔預測。只係提示，唔會自動改派/升級——加人、升級定通知用戶由你決定。</small></p>
+ <p>${['P1','P2','P3','P4'].map(p=>{let s=st[p];return p+'：樣本 '+s.samples+(s.medianMin==null?'':'，中位數 '+Math.round(s.medianMin)+' 分，歷史違約 '+s.breachPct+'%')}).join(' · ')}</p>
+ ${fc.map(f=>`<p>${icon[f.level]} <b>${esc(f.pri)} ${esc(f.title)}</b> 風險：${f.level}——${esc(f.reason)}</p>`).join('')||'<p>暫無進行中工單</p>'}</details>`}
+/* 7. 情境模式一撳切換：只改本機顯示 */
+const SCENES={work:'上班',night:'夜間值班',out:'外出',projector:'投影'};
+function sceneMode(){let m=(store('tm_scene',{mode:'work'})||{}).mode;return SCENES[m]?m:'work'}
+function sceneButtons(){let cur=sceneMode();return Object.entries(SCENES).map(([k,l])=>
+ `<button class="sceneBtn ${cur==k?'active':''}" data-scene="${k}" onclick="setScene('${k}')">${l}</button>`).join('')}
+let _wakeLock=null,_wakeMsg='';
+async function requestWake(){if(!('wakeLock' in navigator)){_wakeMsg='呢個瀏覽器唔支援 Wake Lock，螢幕可能照熄，請自己調裝置自動鎖定時間。';return}
+ try{_wakeLock=await navigator.wakeLock.request('screen');_wakeMsg='Wake Lock 已開，螢幕會保持長亮（切走分頁/熄屏可能失效，返嚟會再申請）。';
+  _wakeLock.addEventListener('release',()=>{_wakeLock=null})}
+ catch(e){_wakeMsg='Wake Lock 申請唔到（'+(e&&e.name||'未知')+'），螢幕可能照熄。'}}
+function releaseWake(){if(_wakeLock){try{_wakeLock.release()}catch(e){}_wakeLock=null}_wakeMsg=''}
+function setScene(m){if(!SCENES[m])return;save('tm_scene',{mode:m,since:Date.now()});applyPrefs();applyScene();
+ document.querySelectorAll('.sceneBtn').forEach(b=>b.classList.toggle('active',b.dataset.scene==m))}
+function applyScene(){let m=sceneMode(),b=document.body;if(!b)return;
+ b.classList.toggle('dnd',m=='night');b.classList.toggle('projector',m=='projector');
+ if(m=='night')b.classList.add('dark');if(m=='out')b.classList.add('simple');
+ if(m=='projector'){if(!_wakeLock)requestWake().then(applySceneBar)}else releaseWake();
+ applySceneBar()}
+function applySceneBar(){let bar=$('scenebar');if(!bar)return;let m=sceneMode();
+ if(m=='work'){bar.style.display='none';bar.innerHTML='';return}
+ let note={night:'深色＋勿擾（只壓本機備份/更新提示，唔影響系統通知）',out:'簡易大字大掣',projector:'大字、收起選單同搜尋'}[m]||'';
+ bar.style.display='flex';
+ bar.innerHTML='<span>情境：<b>'+esc(SCENES[m])+'</b>——'+esc(note)+(_wakeMsg?' '+esc(_wakeMsg):'')+'</span><button onclick="setScene(\'work\')">返上班模式</button>'}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sceneMode()=='projector'&&!_wakeLock)requestWake().then(applySceneBar)});
+/* 8. 記錄級深連結 + QR 交接：URL 只放分頁同編號 */
+function parseHash(h,valid){let m=String(h||'').replace(/^#/,'').split('/');
+ if(!m[0]||!(valid||TABS.map(t=>t[0])).includes(m[0]))return null;
+ let id=m[1]?decodeURIComponent(m[1]):'';
+ if(id&&!/^[A-Za-z0-9._:-]{1,80}$/.test(id))return{tab:m[0],id:'',badId:true};
+ return{tab:m[0],id}}
+function findRecord(tab,id){if(!id)return null;
+ if(tab=='assets'){let x=store('tm_assets',[]).find(v=>v.id==id);
+  return x?{title:'資產 '+x.id+' '+x.name,detail:'類別 '+(x.cat||'-')+' · 位置 '+(x.loc||'-')+' · 負責人 '+(x.owner||'-')+' · 狀態 '+(x.status||'-')+(x.expiry?' · 到期 '+x.expiry:'')}:null}
+ if(tab=='opsplus'||tab=='cases'){let x=store('tm_sla',[]).find(v=>String(v.start)==id);
+  return x?{title:'SLA 工單 '+x.pri+' '+x.title,detail:'已用 '+Math.round(slaDurMin(x))+' 分鐘 / 解決目標 '+SLA[x.pri][1]+' 分 · '+(x.done?'已完成':'進行中')}:null}
+ if(tab=='opsloop'){let x=store('tm_major',[]).find(v=>v.id==id);
+  return x?{title:'重大事故 '+x.sev+' '+x.title,detail:'狀態 '+(x.status||'-')+' · 開始 '+(x.started||'-')+' · 指揮 '+((x.roles||{}).ic||'-')}:null}
+ return null}
+function deepUrl(tab,id){return location.origin+location.pathname+'#'+tab+(id?'/'+encodeURIComponent(id):'')}
+function dlBanner(html){let old=$('dlbar');if(old)old.remove();
+ let d=document.createElement('div');d.className='card';d.id='dlbar';d.setAttribute('role','status');d.innerHTML=html;
+ let app=$('app');if(app)app.prepend(d);window.scrollTo(0,0)}
+function handover(tab,id){let url=deepUrl(tab,id);
+ dlBanner('<p><b>🔗 交接連結（只含分頁同編號，冇記錄內容）</b></p><p style="word-break:break-all">'+esc(url)+'</p>'
+ +'<p><button onclick="copyText(\''+esc(url)+'\',this)">複製連結</button> '
+ +'<button onclick="document.getElementById(\'dlbar\').remove()">關閉</button></p>'
+ +'<p><img alt="交接 QR" width=180 height=180 src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(url)+'"></p>'
+ +'<p><small>QR 圖由 api.qrserver.com 生成，佢會見到呢條連結（只有編號，冇內容）；唔想經外部服務就用複製連結。對方部裝置要有同一條記錄先開到——資料存本機，唔會自動同步過去。</small></p>')}
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn)btn.textContent='已複製 ✓'}
+ catch(e){prompt('複製呢條連結：',t)}}
+function routeHash(first){let r=parseHash(location.hash);
+ if(!r){if(first)show('today');else if(location.hash&&location.hash!='#'){show('today');
+  dlBanner('<p>⚠ 呢條連結唔認得（分頁名唔啱），已返去「今日要知」。<button onclick="document.getElementById(\'dlbar\').remove()">知道</button></p>')}return}
+ window._keepHash=true;let p=show(r.tab);window._keepHash=false;
+ Promise.resolve(p).then(()=>{if(!r.id&&!r.badId)return;
+  let rec=r.badId?null:findRecord(r.tab,r.id);
+  if(rec)dlBanner('<p><b>📌 連結記錄：'+esc(rec.title)+'</b></p><p>'+esc(rec.detail)+'</p>'
+   +'<p><button onclick="handover(\''+r.tab+'\',\''+esc(r.id)+'\')">🔗 再交接</button> '
+   +'<button onclick="document.getElementById(\'dlbar\').remove()">關閉</button></p>');
+  else dlBanner('<p>⚠ 搵唔到呢條記錄（編號 '+esc(r.id||'唔啱格式')+'）。可能已經刪除，或者記錄喺另一部裝置——TechMate 資料存本機，連結只帶編號，唔會帶內容過嚟。已開返「'+esc(tabLabel(r.tab))+'」頁俾你自己搵。</p>'
+   +'<p><button onclick="document.getElementById(\'dlbar\').remove()">知道</button></p>')})}
+window.addEventListener('hashchange',()=>routeHash(false));
+/* 9. AI 出處標籤 + 範本版本管治：唔存 prompt 全文/key */
+const AI_TPL_SEED=[['摘要','標準摘要'],['工單分類同下一步','標準分類'],['回覆草稿','標準回覆草稿'],['翻譯做繁體中文','標準翻譯'],['風險檢查','標準風險檢查']]
+ .map(([purpose,name],i)=>({id:'tpl'+(i+1),name,purpose,ver:1,status:'草稿',approver:'',updated:'2026-12-22',history:[{ver:1,at:'2026-12-22',note:'種子範本 v1'}]}));
+function aiTemplates(){let t=store('tm_ai_templates',null);
+ if(!Array.isArray(t)||!t.length){t=JSON.parse(JSON.stringify(AI_TPL_SEED));save('tm_ai_templates',t)}return t}
+function aiProvLabel(a){let p=a&&a.prov;
+ if(!p||(!p.model&&!p.tplName))return '⚠ 出處未齊（舊紀錄，冇模型/範本標籤）· AI 生成要核對';
+ return '出處：'+(p.source||'AI')+' · 模型 '+(p.model||'未填')+' · 範本 '+(p.tplName?p.tplName+' v'+p.tplVer:'未揀')
+  +' · 核准人 '+(p.approver||'未填')+(p.redactions!=null?' · 提示詞脫敏 '+p.redactions+' 處':'')
+  +' · '+(a.reviewed?'✅ 已核對':'未核對，唔好直接用')}
+function toggleAiReviewed(i){let a=store('tm_ai_answers',[]);if(!a[i])return;a[i].reviewed=!a[i].reviewed;save('tm_ai_answers',a);aiPage()}
+function aiTplSave(t){save('tm_ai_templates',t);aiPage()}
+function aiTplAdd(){let name=$('aiTplName').value.trim();if(!name)return alert('請填範本名');
+ let t=aiTemplates();t.push({id:'tpl'+Date.now().toString(36),name:name.slice(0,40),purpose:$('aiTplPurpose').value,ver:1,
+  status:'草稿',approver:'',updated:hkToday(),history:[{ver:1,at:hkToday(),note:'新增'}]});aiTplSave(t)}
+function aiTplNewVer(i){let t=aiTemplates(),x=t[i];if(!x)return;x.ver++;x.status='草稿';x.approver='';x.updated=hkToday();
+ x.history=(x.history||[]).concat([{ver:x.ver,at:hkToday(),note:'出新版，要重新核准'}]);aiTplSave(t)}
+function aiTplApprove(i){let t=aiTemplates(),x=t[i];if(!x)return;
+ let who=prompt('核准人姓名（邊個核准呢個範本版本）：',x.approver||'');if(!who||!who.trim())return alert('冇核准人唔可以標已核准');
+ x.approver=who.trim().slice(0,40);x.status='已核准';x.updated=hkToday();
+ x.history=(x.history||[]).concat([{ver:x.ver,at:hkToday(),note:'核准：'+x.approver}]);aiTplSave(t)}
+function aiTplToggle(i){let t=aiTemplates(),x=t[i];if(!x)return;
+ x.status=x.status=='已停用'?'草稿':'已停用';x.updated=hkToday();
+ x.history=(x.history||[]).concat([{ver:x.ver,at:hkToday(),note:x.status}]);aiTplSave(t)}
+function aiProvExport(){let a=store('tm_ai_answers',[]),t=aiTemplates();
+ let md='# TechMate HK AI 出處標籤清單\n\n匯出：'+hkToday()+'（本機記錄，唔含 prompt 全文/key）\n\n## 範本版本\n'
+  +t.map(x=>'- '+x.name+'（'+x.purpose+'）v'+x.ver+' · '+x.status+(x.approver?' · 核准人 '+x.approver:'')+' · 更新 '+x.updated).join('\n')
+  +'\n\n## 儲存答案出處\n'+(a.map(x=>'- '+x.at+' '+x.purpose+'：'+aiProvLabel(x)).join('\n')||'- 暫無')+'\n';
+ dl('techmate-ai-provenance.md',md,'text/markdown')}
+
+
 trashAll(); /* 開站清走過30日回收站 */
 
-applyLang();
-
-show('today');
+applyLang();applyScene();routeHash(true);
 </script></body></html>
