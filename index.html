@@ -774,7 +774,7 @@ function planPage(){$('app').innerHTML=`<div class=card><h2>部署 / 同步說�
 <button onclick="retrySync()">失敗重試／立即匯出</button>
 <button onclick="encExport()">加密備份匯出</button>
 <label>加密備份匯入 <input type=file accept=".json" onchange="encImport(this)"></label>
-${syncExtraHtml()}<h4>版本歷史</h4>${syncMeta().history.map(h=>'<p>'+new Date(h.at).toLocaleString('zh-HK')+' '+esc(h.type)+'</p>').join('')||'未有'}</div>
+${syncExtraHtml()}${cloudSyncHtml()}<h4>版本歷史</h4>${syncMeta().history.map(h=>'<p>'+new Date(h.at).toLocaleString('zh-HK')+' '+esc(h.type)+'</p>').join('')||'未有'}</div>
 <button onclick="exportLocal()">匯出本機資料 JSON</button>
 <label>匯入 JSON <input type=file accept=".json" onchange="importLocal(this)"></label>
 <p id=syncmsg></p></div>`;refreshDurability()}
@@ -783,7 +783,7 @@ ${syncExtraHtml()}<h4>版本歷史</h4>${syncMeta().history.map(h=>'<p>'+new Dat
 function syncMeta(){return store('tm_syncmeta',{device:'',lastExport:0,lastImport:0,queue:[],history:[],status:'未匯出'})}
 function saveSyncMeta(m){save('tm_syncmeta',m)}
 function syncLight(){let m=syncMeta(),bi=backupInfo(m);let c=!navigator.onLine?'🔴 離線':m.queue.length?'🟡 有待同步':bi.due?'🟡 超過'+bi.days+'日未匯出':'🟢 已備份';return c+' · 裝置：'+(m.device||'未命名')+' · 待同步 '+(m.queue.length)+' 項 · 上次匯出 '+(m.lastExport?new Date(m.lastExport).toLocaleString('zh-HK'):'未匯出')}
-function queueChange(label){let m=syncMeta();m.queue=(m.queue||[]).filter(x=>x.label!=label);m.queue.push({label,at:Date.now()});m.queue=m.queue.slice(-100);saveSyncMeta(m)}
+function queueChange(label){if(label=='tm_cloud')return;let m=syncMeta();m.queue=(m.queue||[]).filter(x=>x.label!=label);m.queue.push({label,at:Date.now()});m.queue=m.queue.slice(-100);saveSyncMeta(m);if(typeof scheduleCloudSync=='function')scheduleCloudSync()}
 function retrySync(){if(!navigator.onLine){alert('仍然離線，稍後再試');return}exportLocal()}
 async function encExport(){let pw=prompt('設定備份密碼（至少8位，唔好唔記得）');if(!pw||pw.length<8)return alert('密碼太短');
  let data={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm')&&k!='tm_preimport')data[k]=localStorage[k]}
@@ -995,7 +995,7 @@ if('serviceWorker' in navigator){let _reloading=false,_hadController=!!navigator
    w.addEventListener('statechange',()=>{if(w.state=='installed'&&navigator.serviceWorker.controller)showUpd()})});
   reg.update().catch(()=>{})}).catch(()=>{window._swStatus='註冊失敗，唔影響正常使用'})}
 initDurability();setInterval(refreshBkBar,3600000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshBkBar();refreshDurability()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshBkBar();refreshDurability();if(typeof scheduleCloudSync=='function')scheduleCloudSync()}});
 
 /* ===== 補齊批次：三語 / QR / 相片 / 機櫃 / IP埠位線纜 / MDM / Linux / 雲端管理 / 預算知識庫滿意度 ===== */
 const LANGCAT={'今日':['今日','今日','Today'],'資訊':['資訊','资讯','Info'],'運維管理':['運維管理','运维管理','Operations'],'進修':['進修','进修','Learning'],'商業':['商業','商业','Business'],'工具/設定':['工具/設定','工具/设置','Tools/Settings']};
@@ -2422,6 +2422,118 @@ function syncExtraHtml(){let pre=store('tm_preimport',null),byo=store('tm_byo',{
  <li>合併預覽逐組揀，預設保留本機，唔會靜靜覆蓋。</li></ol>
  <p><small>日後真自動同步（Drive/OneDrive app-folder OAuth、端到端加密先上傳、token 只存裝置）要 Matthew 一次授權先接，呢版<b>冇接任何帳戶、冇上傳</b>。</small></p></details>`}
 
+
+
+/* ===== Cloudflare 後端第0-1期：真同步接駁（未部署預設未接通，唔扮即時） =====
+   同步單位=資料組；衝突保留兩份要用戶揀；相片/BYOK/裝置顯示設定唔同步。
+   身份靠 Cloudflare Access 登入，平台唔收密碼、唔存 token。 */
+const CLOUD_SYNC_KEYS=['tm','tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup','tm_cmdb_nodes','tm_cmdb_deps','tm_cmdb_sel','tm_oncall','tm_saas','tm_dex','tm_cloudcost','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom','tm_major','tm_workflows','tm_audit','tm_sla','tm_inbox','tm_trash','tm_loans','tm_disc','tm_quote','tm_contracts','tm_suppliers','tm_budget','tm_idle_seats','tm_idle_res','tm_idle_th','tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams','tm_watch','tm_ssvc','tm_ioc_records','tm_mcp','tm_bkmap','tm_accounts','tm_funding','tm_dtspp','tm_ci','tm_cpd_acts','tm_cpd_rules','tm_examwatch','tm_certs','tm_examplan','tm_opps','tm_radar_kw','tm_qual','tm_qual_target','tm_qual_docs','tm_opendata','tm_privacy','tm_corpid','tm_kev_match','tm_prefs','tm_home','tm_tts','tm_outbox','tm_offpack','tm_byo','tm_ai_answers','tm_ai_templates'];
+function cloudCfg(){let c=store('tm_cloud',{apiBase:'',enabled:false,deviceId:'',versions:{},lastSeq:0,lastSync:0,conflicts:[],status:'未接通'});
+ if(!c.deviceId){c.deviceId='dev-'+Math.random().toString(36).slice(2,10);try{localStorage.tm_cloud=JSON.stringify(c)}catch(e){}}
+ if(!c.versions)c.versions={};if(!Array.isArray(c.conflicts))c.conflicts=[];return c}
+function saveCloudCfg(c){try{localStorage.tm_cloud=JSON.stringify(c)}catch(e){}idbMirror('tm_cloud',JSON.stringify(c))}
+function cloudApiBase(c){return String((c||cloudCfg()).apiBase||'').trim().replace(/\/+$/,'')}
+function cloudPendingKeys(){let q=(syncMeta().queue||[]).map(x=>x.label);return CLOUD_SYNC_KEYS.filter(k=>q.includes(k))}
+function cloudPlanPush(cfg,pending,present,firstSync){
+ let keys=firstSync?CLOUD_SYNC_KEYS.filter(k=>present.includes(k)):pending.filter(k=>CLOUD_SYNC_KEYS.includes(k));
+ return [...new Set(keys)].map(k=>({entity:k,base_version:(cfg.versions||{})[k]||0}))}
+function cloudApplyPull(cfg,items,pending){
+ let apply=[],conflict=[];
+ (items||[]).forEach(it=>{if(!CLOUD_SYNC_KEYS.includes(it.entity))return;
+  if(pending.includes(it.entity)&&(cfg.versions[it.entity]||0)!==it.version)conflict.push(it);else apply.push(it)});
+ return{apply,conflict}}
+function cloudSyncHtml(){let c=cloudCfg(),base=cloudApiBase(c),pend=cloudPendingKeys();
+ let st=!base?'⚪ 未接通（後端未部署/未填 API 網址）':c.enabled?'🟢 已啟用自動同步':'🟡 已填 API，未啟用自動同步';
+ return `<details ${base?'open':''}><summary><b>Cloudflare 後端真同步（第0-1期）</b></summary>
+ <p>狀態：<b>${st}</b>${c.lastSync?' · 上次同步 '+new Date(c.lastSync).toLocaleString('zh-HK'):''} · 待推送 ${pend.length} 組</p>
+ <p>GitHub Pages 係靜態版，跨裝置真同步要加 Cloudflare 後端（Workers+D1，免費額度起步）。後端程式已準備喺 repo <code>worker/</code>，<b>未部署之前呢度唔會上傳任何資料</b>；部署同 Access 登入設定要 Matthew 授權先做，平台唔收密碼、唔存 token。</p>
+ <p><label>API 網址 <input id=cloudBase placeholder="https://techmate-hk-api.<帳戶>.workers.dev" value="${esc(base)}" style="width:min(360px,90%)"></label>
+ <button onclick="cloudSaveBase()">儲存</button><button onclick="cloudTest()">測試連線</button>
+ ${base?`<a href="${esc(base)}/api/me" target=_blank rel=noopener>開登入頁（Access）</a>`:''}</p>
+ <p><label><input type=checkbox id=cloudOn ${c.enabled?'checked':''} onchange="cloudToggle(this.checked)"> 啟用自動同步（改動後同返前景時背景推送/拉取）</label>
+ <button onclick="cloudSyncNow(true)">立即同步</button> <span id=cloudMsg role=status>${esc(c.status||'')}</span></p>
+ <p><small>同步範圍：資產/工單/紀錄/提醒/合約/證書等資料組（連回收站，刪除唔會復活）。<b>唔同步</b>：相片（日後 R2）、BYOK、密碼/token 欄位（伺服器會拒絕嗰組）。工單聯絡資料等會同步去你自己嘅 D1，靠 Access 登入保護；唔想同步嘅敏感內容唔好入平台。衝突永不靜默覆蓋，要你逐組揀。</small></p>
+ ${c.conflicts.length?`<h4>⚠ 同步衝突（${c.conflicts.length} 組，要你揀）</h4>`+c.conflicts.map((x,i)=>`<p>${esc(x.entity)}：本機版 vs 雲端版（v${x.server_version}）
+ <button onclick="cloudResolve(${i},'mine')">保留本機，覆蓋雲端</button><button onclick="cloudResolve(${i},'cloud')">用雲端版取代本機</button></p>`).join(''):''}
+ <p><button onclick="cloudDevices()">裝置清單/撤銷</button></p><div id=cloudDevs></div></details>`}
+function cloudSaveBase(){let v=$('cloudBase').value.trim().replace(/\/+$/,'');
+ if(v&&!/^https:\/\//.test(v)&&!/^http:\/\/localhost/.test(v))return alert('API 網址要 https:// 開頭（本機測試先可以用 localhost）');
+ let c=cloudCfg();c.apiBase=v;c.status=v?'已儲存 API 網址，未測試':'未接通';saveCloudCfg(c);planPage()}
+function cloudToggle(on){let c=cloudCfg();if(on&&!cloudApiBase(c)){alert('先填 API 網址同測試連線');planPage();return}
+ c.enabled=!!on;saveCloudCfg(c);if(on)cloudSyncNow(false)}
+async function cloudFetch(path,opts){let base=cloudApiBase();if(!base)throw new Error('未填 API 網址');
+ let r=await fetch(base+path,{credentials:'include',headers:{'Content-Type':'application/json'},...(opts||{})});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok)throw new Error((j&&j.error)||('HTTP '+r.status));return j}
+async function cloudTest(){let m=$('cloudMsg');try{let h=await cloudFetch('/api/health');
+ let me='';try{let x=await cloudFetch('/api/me');me=' · 已登入 '+(x.data.email||'')}catch(e){me=' · 未登入（撳「開登入頁」經 Access 登入）'}
+ let c=cloudCfg();c.status='連線正常，後端版本 '+(h.data.version||'')+me;saveCloudCfg(c);if(m)m.textContent=c.status}
+ catch(e){let c=cloudCfg();c.status='連唔到：'+e.message+'（後端未部署或網址唔啱）';saveCloudCfg(c);if(m)m.textContent=c.status}}
+let _cloudTimer=null,_cloudBusy=false;
+function scheduleCloudSync(){let c=cloudCfg();if(!c.enabled||!cloudApiBase(c)||!navigator.onLine)return;
+ clearTimeout(_cloudTimer);_cloudTimer=setTimeout(()=>cloudSyncNow(false),4000)}
+async function cloudSyncNow(manual){let c=cloudCfg(),base=cloudApiBase(c);
+ if(!base){if(manual)alert('未填 API 網址，後端未接通');return}
+ if(_cloudBusy)return;_cloudBusy=true;
+ let msg=t=>{let m=$('cloudMsg');if(m)m.textContent=t};
+ try{msg('同步緊…');
+  let pend=cloudPendingKeys(),present=CLOUD_SYNC_KEYS.filter(k=>localStorage[k]!==undefined);
+  let firstSync=!c.lastSync&&!Object.keys(c.versions).length;
+  let plan=cloudPlanPush(c,pend,present,firstSync);
+  let ops=plan.map(p=>({op_id:'op-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
+   entity:p.entity,entity_id:'__group__',base_version:p.base_version,
+   payload:JSON.parse(localStorage[p.entity]||'null')}));
+  let pushed=0,blocked=[];
+  if(ops.length){let r=await cloudFetch('/api/sync',{method:'POST',body:JSON.stringify(
+    {device_id:c.deviceId,device_name:syncMeta().device||'',ops})});
+   r.data.results.forEach(res=>{
+    if(res.status=='applied'||res.status=='duplicate'){if(res.version)c.versions[res.entity]=res.version;pushed++}
+    else if(res.status=='conflict'){c.conflicts=c.conflicts.filter(x=>x.entity!=res.entity);
+     c.conflicts.push({entity:res.entity,server_version:res.server_version,server_payload:res.server_payload})}
+    else blocked.push(res.entity+'（'+res.status+'）')});
+   let doneKeys=new Set(r.data.results.filter(x=>x.status=='applied'||x.status=='duplicate').map(x=>x.entity));
+   let m=syncMeta();m.queue=(m.queue||[]).filter(x=>!doneKeys.has(x.label));saveSyncMeta(m)}
+  let pull=await cloudFetch('/api/sync?since='+(c.lastSeq||0));
+  let stillPend=cloudPendingKeys();
+  let ap=cloudApplyPull(c,pull.data.items,stillPend);
+  ap.apply.forEach(it=>{try{localStorage[it.entity]=JSON.stringify(it.payload)}catch(e){}
+   idbMirror(it.entity,JSON.stringify(it.payload));c.versions[it.entity]=it.version});
+  ap.conflict.forEach(it=>{c.conflicts=c.conflicts.filter(x=>x.entity!=it.entity);
+   c.conflicts.push({entity:it.entity,server_version:it.version,server_payload:it.payload})});
+  (pull.data.conflicts||[]).forEach(cf=>{if(!c.conflicts.some(x=>x.entity==cf.entity))
+   c.conflicts.push({entity:cf.entity,server_version:cf.server_version,server_payload:cf.server_payload})});
+  c.lastSeq=pull.data.server_seq||c.lastSeq;c.lastSync=Date.now();
+  c.status='同步完成：推送 '+pushed+' 組、拉取 '+ap.apply.length+' 組'
+   +(c.conflicts.length?'、衝突 '+c.conflicts.length+' 組要你揀':'')
+   +(blocked.length?'、被拒 '+blocked.join('、')+'（敏感欄位/太大，嗰組留喺本機）':'');
+  saveCloudCfg(c);msg(c.status);
+  if(ap.apply.length&&manual){alert(c.status+'。頁面會重新載入顯示最新資料。');location.reload();return}
+  if(manual&&$('cloudBase'))planPage();
+ }catch(e){c.status='同步失敗：'+e.message+'（資料留喺本機，稍後再試）';saveCloudCfg(c);msg(c.status);
+  if(manual)alert(c.status)}
+ finally{_cloudBusy=false}}
+async function cloudResolve(i,choice){let c=cloudCfg(),x=c.conflicts[i];if(!x)return;
+ if(choice=='cloud'){try{localStorage[x.entity]=JSON.stringify(x.server_payload)}catch(e){}
+  idbMirror(x.entity,JSON.stringify(x.server_payload));c.versions[x.entity]=x.server_version;
+  c.conflicts.splice(i,1);saveCloudCfg(c);
+  let m=syncMeta();m.queue=(m.queue||[]).filter(q=>q.label!=x.entity);saveSyncMeta(m);
+  alert('已用雲端版取代本機 '+x.entity);location.reload();return}
+ try{let r=await cloudFetch('/api/sync',{method:'POST',body:JSON.stringify({device_id:c.deviceId,
+   device_name:syncMeta().device||'',ops:[{op_id:'op-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
+   entity:x.entity,entity_id:'__group__',base_version:x.server_version,force:true,
+   payload:JSON.parse(localStorage[x.entity]||'null')}]})});
+  let res=r.data.results[0];
+  if(res.status=='applied'){c.versions[x.entity]=res.version;c.conflicts.splice(i,1);saveCloudCfg(c);
+   let m=syncMeta();m.queue=(m.queue||[]).filter(q=>q.label!=x.entity);saveSyncMeta(m);planPage()}
+  else alert('解決衝突失敗：'+res.status)}
+ catch(e){alert('解決衝突失敗：'+e.message)}}
+async function cloudDevices(){let el=$('cloudDevs');try{let r=await cloudFetch('/api/devices');let c=cloudCfg();
+ el.innerHTML=r.data.devices.map(d=>`<p>${d.revoked_at?'🚫':'✅'} ${esc(d.name||d.id)}${d.id==c.deviceId?'（呢部裝置）':''} · 最後同步 ${d.last_seen_at?new Date(d.last_seen_at).toLocaleString('zh-HK'):'-'}
+ ${d.revoked_at?`<button onclick="cloudDeviceAct('unrevoke','${esc(d.id)}')">取消撤銷</button>`:`<button onclick="cloudDeviceAct('revoke','${esc(d.id)}')">撤銷</button>`}</p>`).join('')||'<p>暫無裝置紀錄，同步一次先會登記。</p>'}
+ catch(e){el.innerHTML='<p>⚠ 讀唔到裝置清單：'+esc(e.message)+'</p>'}}
+async function cloudDeviceAct(action,id){if(action=='revoke'&&!confirm('撤銷呢部裝置？撤銷後佢唔可以再同步（本機資料唔會刪）。'))return;
+ try{await cloudFetch('/api/devices',{method:'POST',body:JSON.stringify({action,device_id:id})});cloudDevices()}
+ catch(e){alert('操作失敗：'+e.message)}}
 
 /* ===== 9項第2批：開放數據未來計劃 / 資產財務生命週期 / 工作流自動化+審計 ===== */
 /* --- 3. 開放數據未來計劃追蹤（官方計劃頁連結 + 用戶關注清單 + CKAN 對照，唔刮取計劃文件扮即時） --- */
