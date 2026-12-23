@@ -1,0 +1,18 @@
+# TechMate HK Worker（第 0–1 期）— 未部署，等 Matthew 授權建立 Cloudflare 資源。
+# 部署步驟見 worker/README.md。database_id 要建立 D1 之後先填，唔好亂填。
+name = "techmate-hk-api"
+main = "src/index.js"
+compatibility_date = "2026-12-23"
+
+[vars]
+# CORS 白名單：只放行 GitHub Pages 前端（本機測試加 http://localhost:8080 要部署時先改）
+ALLOWED_ORIGINS = "https://matthewksc1219.github.io"
+# Access JWT 驗證（部署時填，填咗就只信 JWT，唔退回標頭）：
+# ACCESS_TEAM_DOMAIN = "yourteam.cloudflareaccess.com"
+# ACCESS_AUD = "<Access application AUD tag>"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "techmate-hk-db"
+database_id = "REPLACE_AFTER_D1_CREATE"
+migrations_dir = "migrations"
