@@ -422,7 +422,7 @@ function settings(){let p=prefs();$('app').innerHTML=`<div class=card><h2>個人
  $('trate').oninput=e=>$('trateV').textContent=e.target.value;$('tpitch').oninput=e=>$('tpitchV').textContent=e.target.value}
 function savePrefs(){save('tm_prefs',{name:$('pn').value,role:$('pr').value,simple:$('ps').checked,font:+$('pf2').value,theme:$('pt').value});applyPrefs();applyScene();settings();alert('已儲存')}
 function saveTts(){save('tm_tts',{voiceURI:$('tv').value,rate:+$('trate').value,pitch:+$('tpitch').value});refreshVoiceStatus()}
-const COMMANDS=[['警報','alerts'],['kev 漏洞 勒索 forensic cwe','kev'],['職位','jobs'],['資產 折舊 tco 處置 財務生命週期 更換預算 耗材 庫存 補貨點 盤點 派出成本 申請佇列','assets'],['ipam 子網 vlan 使用率 下一可用 ip mac 衝突 csv對賬','ipnet'],['案例 helpdesk sla違約 預測 風險 中位數 xla 體驗分數 敏感遮罩 內部備註 對外回覆 揭示審計','opsplus'],['雲端管理 saas 健康 依賴地圖 供應商事故 狀態頁 m365 google zoom 事故模式','cloudmgmt'],['案例 helpdesk','cases'],['學習','learn'],['監測 dex 體驗分數 開機 登入 崩潰 電池 wifi訊號 慢機','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易 情境模式 夜間值班 外出 投影 勿擾 wake lock 長亮','settings'],['晨報','brief'],['紀錄 擷取收件箱 貼上 拖放 inbox capture','records'],['釘住 側欄 浮動時鐘 時鐘 pin','settings'],['閱讀個人化 行距 字距 閱讀尺 非顏色狀態','settings'],['今日','today'],['保安 修補 釣魚','security'],['保安決策 漏洞 ssvc mcp 備份覆蓋 入侵跡象 修補驗證 壞patch 暫緩 試點 證據 kev forensic 勒索 ransomware cwe requiredaction 雙源 euvd enisa eu kev 掃描對賬 tenable qualys rapid7 誤報 風險接受 假期覆蓋 變更凍結 精準釣魚','secdec'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝 工作包 outbox 待同步','offline'],['ai byok key 摘要 分類 脫敏 提示詞 本機ai copilot 出處標籤 範本版本 核准 管治 備援鏈 熔斷 每任務成本 供應商故障','ai'],['低頻寬 省流量 save-data 弱網 載入更多 分頁 效能','settings'],['求助 資源中心 點用 教學 更新內容 新手 唔識','settings'],['部署 同步 github pages 說明 合併 唔覆蓋 衝突 byo 雲端同步 drive onedrive','plan'],['新聞 ai','news'],['招標 政策 資助 開放數據 未來計劃 ckan 數據集','gov'],['提醒 工作流 自動化 規則 審計日誌 dry-run','reminders'],['香港期限 合規 資助核實 關鍵基礎設施 條例 事故通報 dtspp 社區ai保安掃描 就緒包 配對 私隱 個人資料 外洩通報 48小時 保留時限 資料處理者 自動化決策 pia corpid 數碼企業身份 授權矩陣','hkcomp'],['考試退役 voucher 繼任','exams'],['cpd 規則引擎 證據包 學分','cpd'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc'],['匯出 備份 csv markdown','export'],['分享 share','plan'],['安裝 pwa 主畫面','offline'],['一步一步 開工單 語音 回收站 undo 草稿','step'],['深連結 qr交接 交接連結 記錄連結','assets'],['機會雷達 資格就緒 cre ielts 閒置回收 saas 席位 雲端孤兒 慳錢','radar'],['cmdb 依賴 影響分析 孤兒 循環 重大事故 指揮 覆盤 mtta mttr oncall 值班 疲勞 更表 ics','opsloop']];
+const COMMANDS=[['警報','alerts'],['kev 漏洞 勒索 forensic cwe','kev'],['職位','jobs'],['資產 折舊 tco 處置 財務生命週期 更換預算 耗材 庫存 補貨點 盤點 派出成本 申請佇列','assets'],['ipam 子網 vlan 使用率 下一可用 ip mac 衝突 csv對賬','ipnet'],['案例 helpdesk sla違約 預測 風險 中位數 xla 體驗分數 敏感遮罩 內部備註 對外回覆 揭示審計','opsplus'],['雲端管理 saas 健康 依賴地圖 供應商事故 狀態頁 m365 google zoom 事故模式','cloudmgmt'],['案例 helpdesk','cases'],['學習','learn'],['監測 dex 體驗分數 開機 登入 崩潰 電池 wifi訊號 慢機','monitor'],['備份','backup'],['團隊','team'],['報價','quote'],['工具','tools'],['wifi 熱圖','wifi'],['虛擬化','virt'],['網絡圖','diagram'],['設定 簡易 情境模式 夜間值班 外出 投影 勿擾 wake lock 長亮','settings'],['晨報','brief'],['紀錄 擷取收件箱 貼上 拖放 inbox capture','records'],['釘住 側欄 浮動時鐘 時鐘 pin','settings'],['閱讀個人化 行距 字距 閱讀尺 非顏色狀態','settings'],['今日','today'],['保安 修補 釣魚','security'],['保安決策 漏洞 ssvc mcp 備份覆蓋 入侵跡象 修補驗證 壞patch 暫緩 試點 證據 kev forensic 勒索 ransomware cwe requiredaction 雙源 euvd enisa eu kev 掃描對賬 tenable qualys rapid7 誤報 風險接受 假期覆蓋 變更凍結 精準釣魚 shieldposture 守網安檢 finding 工單 事件佇列','secdec'],['儀表板牆 大螢幕','dashboard'],['離線 pwa 安裝 工作包 outbox 待同步','offline'],['ai byok key 摘要 分類 脫敏 提示詞 本機ai copilot 出處標籤 範本版本 核准 管治 備援鏈 熔斷 每任務成本 供應商故障','ai'],['低頻寬 省流量 save-data 弱網 載入更多 分頁 效能','settings'],['求助 資源中心 點用 教學 更新內容 新手 唔識','settings'],['部署 同步 github pages 說明 合併 唔覆蓋 衝突 byo 雲端同步 drive onedrive','plan'],['新聞 ai','news'],['招標 政策 資助 開放數據 未來計劃 ckan 數據集','gov'],['提醒 工作流 自動化 規則 審計日誌 dry-run','reminders'],['香港期限 合規 資助核實 關鍵基礎設施 條例 事故通報 dtspp 社區ai保安掃描 就緒包 配對 私隱 個人資料 外洩通報 48小時 保留時限 資料處理者 自動化決策 pia corpid 數碼企業身份 授權矩陣','hkcomp'],['考試退役 voucher 繼任','exams'],['cpd 規則引擎 證據包 學分','cpd'],['cpd 進修 路線','cpd'],['考試 az-900 ccna','exams'],['緊急 排查 勒索','emergency'],['事件 項目 值班 變更','opsreg'],['目錄 軟件','directory'],['raid ups eol cve','calc'],['匯出 備份 csv markdown','export'],['分享 share','plan'],['安裝 pwa 主畫面','offline'],['一步一步 開工單 語音 回收站 undo 草稿','step'],['深連結 qr交接 交接連結 記錄連結','assets'],['機會雷達 資格就緒 cre ielts 閒置回收 saas 席位 雲端孤兒 慳錢','radar'],['cmdb 依賴 影響分析 孤兒 循環 重大事故 指揮 覆盤 mtta mttr oncall 值班 疲勞 更表 ics','opsloop']];
 function globalSearch(){let q=$('gs').value.trim().toLowerCase();if(!q){$('gr').innerHTML='';return}
  let hits=COMMANDS.filter(c=>c[0].includes(q)).map(c=>`<button onclick="show('${c[1]}')">${esc(c[0])}</button>`);
  hits=hits.concat(CASES.map((c,i)=>({c,i})).filter(({c})=>c.join(' ').toLowerCase().includes(q)).slice(0,5).map(({c})=>`<button onclick="show('cases')">案例：${esc(c[0])} ${esc(c[1])}</button>`));
@@ -1140,7 +1140,7 @@ function addKb(){if(!$('kbT').value.trim())return alert('填標題');let kb=stor
 function delKb(i){let kb=store('tm_kb',[]);kb.splice(i,1);save('tm_kb',kb);budgetPage()}
 function addSat(){let s=store('tm_sat',[]);s.push({score:+$('satScore').value,note:$('satNote').value,at:new Date().toLocaleDateString('zh-HK')});save('tm_sat',s);budgetPage()}
 /* ===== 五項小步：匯出中心 / 保安跟進 / PWA安裝 / 分享 / 三語擴展 ===== */
-const EXPORT_GROUPS=[['資產與運維',['tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup','tm_cmdb_nodes','tm_cmdb_deps','tm_cmdb_sel','tm_oncall','tm_saas','tm_dex','tm_cloudcost','tm_ipam','tm_stock']],['紀錄與任務',['tm','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom','tm_major','tm_workflows','tm_audit','tm_sla','tm_inbox','tm_xla_w']],['商業',['tm_quote','tm_contracts','tm_suppliers','tm_budget','tm_idle_seats','tm_idle_res','tm_idle_th']],['保安與學習',['tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams','tm_watch','tm_ssvc','tm_ioc_records','tm_mcp','tm_bkmap','tm_accounts','tm_funding','tm_dtspp','tm_ci','tm_cpd_acts','tm_cpd_rules','tm_examwatch','tm_certs','tm_examplan','tm_opps','tm_radar_kw','tm_qual','tm_qual_target','tm_qual_docs','tm_opendata','tm_privacy','tm_corpid','tm_kev_match','tm_scan','tm_holiday']],['個人化與同步',['tm_prefs','tm_home','tm_tts','tm_syncmeta','tm_outbox','tm_offpack','tm_byo','tm_ai_answers','tm_scene','tm_ai_templates','tm_pins','tm_reading','tm_clock','tm_lowbw','tm_byok_chain']],['相片（較大）',['tm_photos']]];
+const EXPORT_GROUPS=[['資產與運維',['tm_assets','tm_ipnet','tm_rack','tm_mdm','tm_monitor','tm_backup','tm_cmdb_nodes','tm_cmdb_deps','tm_cmdb_sel','tm_oncall','tm_saas','tm_dex','tm_cloudcost','tm_ipam','tm_stock']],['紀錄與任務',['tm','tm_records','tm_reminders','tm_team','tm_opsreg','tm_cases_custom','tm_major','tm_workflows','tm_audit','tm_sla','tm_inbox','tm_xla_w']],['商業',['tm_quote','tm_contracts','tm_suppliers','tm_budget','tm_idle_seats','tm_idle_res','tm_idle_th']],['保安與學習',['tm_patches','tm_sec_baseline','tm_learn','tm_cpd','tm_exams','tm_watch','tm_ssvc','tm_ioc_records','tm_mcp','tm_bkmap','tm_accounts','tm_funding','tm_dtspp','tm_ci','tm_cpd_acts','tm_cpd_rules','tm_examwatch','tm_certs','tm_examplan','tm_opps','tm_radar_kw','tm_qual','tm_qual_target','tm_qual_docs','tm_opendata','tm_privacy','tm_corpid','tm_kev_match','tm_scan','tm_holiday','tm_shield','tm_shield_events']],['個人化與同步',['tm_prefs','tm_home','tm_tts','tm_syncmeta','tm_outbox','tm_offpack','tm_byo','tm_ai_answers','tm_scene','tm_ai_templates','tm_pins','tm_reading','tm_clock','tm_lowbw','tm_byok_chain']],['相片（較大）',['tm_photos']]];
 function exportInventory(){let keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('tm'))keys.push(k)}
  return keys.map(k=>{let v=localStorage[k]||'';let n='';try{let j=JSON.parse(v);n=Array.isArray(j)?j.length+' 項':typeof j=='object'?'設定':''}catch(e){}
   return{key:k,bytes:new Blob([v]).size,count:n,sensitive:/byok|key|secret|password/i.test(k)}}).sort((a,b)=>b.bytes-a.bytes)}
@@ -1397,13 +1397,122 @@ function holidayPack(data,today){data=data||{};today=today||hkToday();
   shifts.push({date:dt,p:s.p||'',b:s.b||''});d.setUTCDate(d.getUTCDate()+1)}
  return{from,to,kev,ssvc,shifts,gaps:shifts.filter(x=>!x.p),noBackup:shifts.filter(x=>x.p&&!x.b)}}
 const HOLIDAY_CHECKS=['監察：警報/KEV 雙源已查，假期內到期項目已提前處理或有人跟進','On-call：假期每一日有主值班同後備，聯絡方法試過','備份：最近備份成功，還原測試未逾期，離線/不可變副本在','供應商聯絡：關鍵供應商假期支援電話/入口已列出','變更凍結：凍結期已公布，例外變更要登記理由同批准人','釣魚提示：已提醒同事提防用外洩資料嘅精準釣魚，唔交 OTP、經已知渠道核實','假期後覆核：返工第一日查警報、掃描複檢、未完成 SSVC 同事故紀錄'];
+
+/* ===== ShieldPosture HK 三合一整合第1階段（2026-12-24）=====
+   上游 v2.1.0 MIT，版本感知容錯匯入，唔複製程式碼；敏感明細只存本機 tm_shield，
+   唔入 CLOUD_SYNC_KEYS；事件合約只含遮蔽摘要。 */
+const SHIELD_KNOWN_VERSION='2.1.0';
+function shieldData(){let d=store('tm_shield',{at:0,version:'',source:'',findings:[],events:[],conn:{state:'離線排隊（待接通）',lastSync:0,endpoint:''}});
+ d.findings=d.findings||[];d.events=d.events||[];d.conn=d.conn||{state:'離線排隊（待接通）',lastSync:0,endpoint:''};return d}
+function shieldPick(o,keys){for(let k of keys){if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k]}return''}
+function shieldSev(v,cvss){let t=String(v||'').toLowerCase();if(/crit|嚴重|critical/.test(t))return'critical';
+ if(/high|高/.test(t))return'high';if(/med|中/.test(t))return'medium';if(/low|低/.test(t))return'low';
+ let n=+cvss;return n>=9?'critical':n>=7?'high':n>=4?'medium':n>0?'low':''}
+function shieldNorm(r,ctx){r=r||{};ctx=ctx||{};
+ let host=String(shieldPick(r,['host','hostname','device','asset','assetName','name'])||ctx.host||'').slice(0,120);
+ let title=String(shieldPick(r,['title','finding','check','issue','description','name'])||'').slice(0,200);
+ let cve=String(shieldPick(r,['cve','cveId','CVE','id'])||'').toUpperCase().match(/CVE-\d{4}-\d+/)?.[0]||'';
+ let cvss=+shieldPick(r,['cvss','cvssScore','score'])||0;
+ let kevRaw=shieldPick(r,['kev','inKev','knownExploited','exploited']);
+ return{host,ip:String(shieldPick(r,['ip','ipAddress','address'])||ctx.ip||'').slice(0,60),cve,title:title||cve,
+ severity:shieldSev(shieldPick(r,['severity','risk','level']),cvss),cvss,
+ kev:kevRaw===true||/^(true|yes|known|1)$/i.test(String(kevRaw)),
+ due:String(shieldPick(r,['due','dueDate','slaDue','deadline'])||'').slice(0,10),
+ first:String(shieldPick(r,['firstSeen','first','first_seen'])||'').slice(0,10),
+ last:String(shieldPick(r,['lastSeen','last','last_seen'])||'').slice(0,10),
+ status:/closed|resolved|fixed|已修復|已關閉/i.test(String(r.status||''))?'closed':'open'}}
+function shieldParse(text){text=String(text||'').trim();if(!text)return{findings:[],version:'',source:''};
+ if(text[0]!='{'&&text[0]!='['){return{findings:scanParse(text).map(r=>shieldNorm({...r,kev:/kev/i.test(r.title||'')})).filter(r=>r.cve||r.title),version:'',source:'CSV'}}
+ let j=JSON.parse(text),version=String(shieldPick(j,['version','appVersion','shieldVersion'])||'').replace(/^v/,'');
+ let source=String(shieldPick(j,['source','tool','generatedBy'])||'ShieldPosture HK').slice(0,80),out=[];
+ let pushArr=(arr,ctx)=>{(arr||[]).forEach(r=>{if(r&&typeof r=='object')out.push(shieldNorm(r,ctx))})};
+ if(Array.isArray(j))pushArr(j);
+ ['findings','vulnerabilities','issues','results','checks'].forEach(k=>pushArr(j[k]));
+ (j.assets||j.devices||j.hosts||[]).forEach(a=>{let ctx={host:shieldPick(a,['hostname','host','name','assetName']),ip:shieldPick(a,['ip','ipAddress'])};
+  let nested=false;['findings','vulnerabilities','issues','checks'].forEach(k=>{if(Array.isArray(a[k])&&a[k].length){nested=true;pushArr(a[k],ctx)}});
+  if(!nested&&(a.cve||a.severity||a.risk))out.push(shieldNorm(a,ctx))});
+ if(!out.length&&(j.cve||j.severity))out.push(shieldNorm(j));
+ return{findings:out.filter(r=>r.cve||r.title),version,source}}
+function shieldKey(r){return[r.host||r.ip||'',r.cve||r.title||''].join('|').toLowerCase()}
+function shieldReconcile(prev,incoming,assets,today){prev=prev||[];let prevBy={},seen=new Set(),events=[];
+ prev.forEach(r=>prevBy[r.key||shieldKey(r)]=r);
+ let assetBy={};(assets||[]).forEach(a=>{[a.id,a.name,a.hostname].forEach(v=>{if(v)assetBy[String(v).toLowerCase()]=a.id})});
+ let rows=[];(incoming||[]).forEach(r=>{let k=shieldKey(r);if(seen.has(k))return;seen.add(k);let old=prevBy[k]||{};
+  let row={...old,...r,key:k,first:r.first||old.first||today,last:r.last||today,
+   assetId:assetBy[String(r.host||'').toLowerCase()]||old.assetId||'',
+   status:r.status=='closed'?'closed':'open',ticketStart:old.ticketStart||0,approvedBy:old.approvedBy||''};
+  rows.push(row);events.push({type:old.key?'finding.updated':'finding.created',finding:row})});
+ prev.forEach(r=>{let k=r.key||shieldKey(r);if(!seen.has(k)&&r.status=='open'){let row={...r,key:k,status:'gone',goneAt:today};rows.push(row);events.push({type:'rescan.verified',finding:row})}
+  else if(!seen.has(k))rows.push({...r,key:k})});
+ return{rows:shieldSort(rows),events,stats:shieldStats(rows)}}
+function shieldSort(rows){let rank={critical:0,high:1,medium:2,low:3,'':4};
+ return(rows||[]).slice().sort((a,b)=>(b.kev-a.kev)||(rank[a.severity]-rank[b.severity])||((b.cvss||0)-(a.cvss||0))||String(a.due||'9999').localeCompare(String(b.due||'9999')))}
+function shieldStats(rows){rows=rows||[];return{total:rows.length,open:rows.filter(r=>r.status=='open').length,
+ kev:rows.filter(r=>r.status=='open'&&r.kev).length,matched:rows.filter(r=>r.assetId).length,
+ unmatched:rows.filter(r=>r.status=='open'&&!r.assetId).length,gone:rows.filter(r=>r.status=='gone').length,
+ closed:rows.filter(r=>r.status=='closed').length}}
+function shieldEvent(type,finding,version,counts){let e={schema:'techmate.shieldposture.event/1',
+ id:'sp-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),type,at:new Date().toISOString(),
+ source:'shieldposture-hk',sourceVersion:version||'',severity:finding?finding.severity||'':'',
+ kev:!!(finding&&finding.kev),cve:finding?finding.cve||'':'',assetMatched:!!(finding&&finding.assetId),
+ ticketRef:finding&&finding.ticketStart?'ticket-'+finding.ticketStart:'',counts:counts||null};
+ return shieldEventValid(e)?e:null}
+function shieldEventValid(e){if(!e||e.schema!='techmate.shieldposture.event/1')return false;
+ let bad=['host','hostname','ip','assetId','assetName','title','name','password','token'];
+ return!bad.some(k=>k in e)&&['scan.started','scan.completed','finding.created','finding.updated','ticket.created','ticket.updated','remediation.approved','rescan.verified'].includes(e.type)}
+function shieldQueue(d,evts){(evts||[]).forEach(e=>{if(e&&shieldEventValid(e))d.events.push(e)});d.events=d.events.slice(-500);return d}
+function shieldPri(r){return r.kev||r.severity=='critical'?'P1':r.severity=='high'?'P2':r.severity=='medium'?'P3':'P4'}
+function shieldTicketSync(findings,tickets,now){tickets=(tickets||[]).slice();let evts=[],created=0,updated=0,reopened=0;
+ shieldSort((findings||[]).filter(r=>r.status=='open')).forEach(r=>{
+  let t=tickets.find(x=>x.shieldKey==r.key);
+  if(!t){t={pri:shieldPri(r),title:'[ShieldPosture] '+(r.cve||r.title)+' @ '+(r.host||r.ip||'未配資產'),
+   start:now+created,done:false,pausedMs:0,noteVis:'internal',shieldKey:r.key,
+   note:'嚴重度 '+r.severity+(r.kev?' · KEV':'')+(r.due?' · SLA 到期 '+r.due:'')+' · 修補要經批准，唔自動修補'};
+   tickets.unshift(t);created++;r.ticketStart=t.start;evts.push({type:'ticket.created',finding:r})}
+  else{r.ticketStart=t.start;if(t.done){t.done=false;reopened++;evts.push({type:'ticket.updated',finding:r})}
+   else{updated++;evts.push({type:'ticket.updated',finding:r})}}});
+ return{tickets,events:evts,created,updated,reopened}}
+async function importShield(){let text=$('shieldIn').value.trim(),f=$('shieldFile').files[0];
+ if(f)text=await f.text();if(!text)return alert('先貼結果或揀檔案');
+ if(/password|密碼|credential|api[_-]?key/i.test(text)&&!confirm('內容好似含憑證字眼，確定要匯入？敏感明細只存本機。'))return;
+ let parsed;try{parsed=shieldParse(text)}catch(e){return alert('讀唔到：JSON/CSV 格式唔啱（'+e.message+'）')}
+ if(!parsed.findings.length)return alert('讀唔到 finding：要有 findings/vulnerabilities/assets 或 CSV 欄位');
+ let d=shieldData(),out=shieldReconcile(d.findings,parsed.findings,store('tm_assets',[]),hkToday());
+ if(!confirm('對賬預覽：共 '+out.stats.total+'，未處理 '+out.stats.open+'，KEV '+out.stats.kev+'，對唔到資產 '+out.stats.unmatched+'，複掃消失 '+out.stats.gone+'。確認匯入（只存本機）？'))return;
+ d.at=Date.now();d.version=parsed.version;d.source=parsed.source;d.findings=out.rows.slice(0,1000);
+ shieldQueue(d,[shieldEvent('scan.completed',null,d.version,out.stats),
+  ...out.events.map(x=>shieldEvent(x.type,x.finding,d.version))]);
+ save('tm_shield',d);secDecPage();
+ if(d.version&&d.version!=SHIELD_KNOWN_VERSION)alert('來源版本 '+d.version+' 同已知 '+SHIELD_KNOWN_VERSION+' 唔同，已用容錯格式匯入，請核對上游更新說明。')}
+function shieldTickets(){let d=shieldData();if(!d.findings.some(r=>r.status=='open'))return alert('未有未處理 finding');
+ let out=shieldTicketSync(d.findings,store('tm_sla',[]),Date.now());
+ save('tm_sla',out.tickets);shieldQueue(d,out.events.map(x=>shieldEvent(x.type,x.finding,d.version)));save('tm_shield',d);
+ secDecPage();alert('工單：新開 '+out.created+'、更新 '+out.updated+'、重開 '+out.reopened+'（去資產/SLA 頁跟進；修補要經批准）')}
+function shieldFind(d,key){return d.findings.find(r=>r.key==key)}
+function shieldApprove(key){let by=$('shieldApprover').value.trim();if(!by)return alert('批准修補要填批准人');
+ let d=shieldData(),r=shieldFind(d,key);if(!r)return;r.approvedBy=by.slice(0,60);r.approvedAt=hkToday();
+ shieldQueue(d,[shieldEvent('remediation.approved',r,d.version)]);save('tm_shield',d);secDecPage()}
+function shieldClose(key){let d=shieldData(),r=shieldFind(d,key);if(!r)return;r.status='closed';
+ let t=store('tm_sla',[]),x=t.find(v=>v.shieldKey==key);if(x){x.done=true;x.end=Date.now();save('tm_sla',t)}
+ shieldQueue(d,[shieldEvent('ticket.updated',r,d.version)]);save('tm_shield',d);secDecPage()}
+function shieldReopen(key){let d=shieldData(),r=shieldFind(d,key);if(!r)return;r.status='open';
+ let t=store('tm_sla',[]),x=t.find(v=>v.shieldKey==key);if(x){x.done=false;save('tm_sla',t)}
+ shieldQueue(d,[shieldEvent('finding.updated',r,d.version)]);save('tm_shield',d);secDecPage()}
+function shieldSaveEndpoint(){let v=$('shieldEndpoint').value.trim();
+ if(v&&!/^https:\/\//.test(v)&&!/^http:\/\/(localhost|127\.0\.0\.1)/.test(v))return alert('只接受 HTTPS（本機 localhost 除外），唔好用明文傳事件');
+ let d=shieldData();d.conn.endpoint=v;d.conn.state=v?'已設定，待後端接通測試':'離線排隊（待接通）';save('tm_shield',d);secDecPage()}
+function shieldExportEvents(){let d=shieldData();
+ dl('techmate-shieldposture-events.json',JSON.stringify({schema:'techmate.shieldposture.event/1',exportedAt:new Date().toISOString(),events:d.events},null,2),'application/json')}
+function shieldClearEvents(){let d=shieldData();if(!d.events.length)return;
+ if(!confirm('確定事件已送出虛擬辦公室？清空 '+d.events.length+' 項佇列。'))return;
+ d.events=[];d.conn.lastSync=Date.now();d.conn.state=d.conn.endpoint?'已設定，待後端接通測試':'離線排隊（待接通）';save('tm_shield',d);secDecPage()}
 function secDecSummary(){let ssvc=store('tm_ssvc',[]),mcp=store('tm_mcp',[]),bk=bkMapStats(store('tm_bkmap',[])),now=Date.now();
  return{patch:patchStats(ssvc,now),ssvcOpen:ssvc.filter(x=>!x.done).length,ssvcOverdue:ssvc.filter(x=>!x.done&&x.dueAt&&x.dueAt<now).length,
  mcpHigh:mcp.filter(x=>mcpRisk(x).level.startsWith('高風險')).length,bk}}
 function secDecPage(){let sum=secDecSummary(),watch=store('tm_watch',[]),km=store('tm_kev_match',null),ssvc=store('tm_ssvc',[]),mcp=store('tm_mcp',[]),bk=store('tm_bkmap',[]),ioc=store('tm_ioc_records',[]);
- let now=Date.now(),scan=store('tm_scan',{rows:[],at:0}),scanSt=scanStats(scan.rows),hol=store('tm_holiday',{from:hkToday(),to:hkToday(),checks:{},freeze:[]});
+ let now=Date.now(),scan=store('tm_scan',{rows:[],at:0}),scanSt=scanStats(scan.rows),shield=shieldData(),shieldSt=shieldStats(shield.findings),hol=store('tm_holiday',{from:hkToday(),to:hkToday(),checks:{},freeze:[]});
  $('app').innerHTML=`<div class=card><h2>保安決策</h2>
- <p>結論先行：SSVC 未完成 <b>${sum.ssvcOpen}</b> 項（逾期 <b>${sum.ssvcOverdue}</b>）· 已驗證修補 <b>${sum.patch.verified}</b> · 待補驗證證據 <b>${sum.patch.unverified}</b> · 暫緩中 <b>${sum.patch.held}</b>${sum.patch.holdExpired?' · 🔴 暫緩到期未覆核 <b>'+sum.patch.holdExpired+'</b>':''} · MCP 高風險啟用中 <b>${sum.mcpHigh}</b> 個 · SaaS/身份未覆蓋備份 <b>${sum.bk.uncovered}</b> 項 · 掃描未處理 <b>${scanSt.open}</b> 項${scanSt.expiredExc?' · 🔴 例外到期重開 <b>'+scanSt.expiredExc+'</b>':''}。</p>
+ <p>結論先行：SSVC 未完成 <b>${sum.ssvcOpen}</b> 項（逾期 <b>${sum.ssvcOverdue}</b>）· 已驗證修補 <b>${sum.patch.verified}</b> · 待補驗證證據 <b>${sum.patch.unverified}</b> · 暫緩中 <b>${sum.patch.held}</b>${sum.patch.holdExpired?' · 🔴 暫緩到期未覆核 <b>'+sum.patch.holdExpired+'</b>':''} · MCP 高風險啟用中 <b>${sum.mcpHigh}</b> 個 · SaaS/身份未覆蓋備份 <b>${sum.bk.uncovered}</b> 項 · 掃描未處理 <b>${scanSt.open}</b> 項${scanSt.expiredExc?' · 🔴 例外到期重開 <b>'+scanSt.expiredExc+'</b>':''} · ShieldPosture 未處理 <b>${shieldSt.open}</b> 項（KEV <b>${shieldSt.kev}</b>）。</p>
  <p><small>漏洞配對用 <b>CISA KEV＋ENISA EU KEV/EUVD 雙源</b>＋ FIRST EPSS 免費 feed，撳掣先查，EU 先確認、CISA 未列會標紅照升級；SSVC 四問係參考決策模型，<b>唔係香港法例、唔係掃描結果</b>。登記冊同覆蓋地圖只係檢查記錄，唔冒充真備份。</small></p></div>
  <details class=card open><summary><b>1. 漏洞配對資產＋SSVC 修補決策時鐘</b></summary>
  <h4>產品關注清單（配對關鍵字）</h4>
@@ -1508,7 +1617,27 @@ function secDecPage(){let sum=secDecSummary(),watch=store('tm_watch',[]),km=stor
  <h4>俾同事嘅精準釣魚提示（複製貼上）</h4>
  <p><button onclick="copyPhish()">📋 複製提示範本</button> <span id=phishMsg role=status></span></p>
  <p><small>假期期間提防用外洩個人資料扮熟人/供應商嘅精準釣魚：唔交 OTP/密碼、唔撳陌生連結，任何改收款戶口/緊急付款要求都要經已知電話渠道核實。</small></p>
+ </details>
+ <details class=card open><summary><b>6. 守網安檢 ShieldPosture HK 整合（保安引擎）</b></summary>
+ <p>結論：未處理 <b>${shieldSt.open}</b> · KEV <b>${shieldSt.kev}</b> · 已配資產 <b>${shieldSt.matched}</b> · 對唔到資產 <b>${shieldSt.unmatched}</b> · 複掃消失待確認 <b>${shieldSt.gone}</b> · 事件佇列 <b>${shield.events.length}</b>（待接通虛擬辦公室，唔係已即時）。</p>
+ <p><small>ShieldPosture 保持獨立更新（核實 v2.1.0、MIT；<a href="https://matthewksc1219.github.io/shieldposture-hk/" target=_blank rel=noopener>公開版</a>／<a href="https://github.com/matthewksc1219/shieldposture-hk" target=_blank rel=noopener>GitHub</a>），TechMate 只匯入結果唔複製程式碼。瀏覽器掃唔到 LAN／跨唔到 VLAN；collector 要喺授權內網唯讀運行，quick mode 只探列明私人 CIDR（最多 1,024 主機），唔登入、唔抓 banner、唔利用漏洞、唔收集密碼。<b>IP／主機名只存本機，唔入 Cloudflare 同步</b>；事件只傳遮蔽摘要。修補要經批准，唔自動修補。</small></p>
+ <p>${shield.at?('上次匯入：'+esc(new Date(shield.at).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'}))+' · 來源版本 '+(esc(shield.version||'未標示'))+' · '+esc(shield.source||'')):'未匯入過；可貼 ShieldPosture／collector 匯出 JSON，或通用 CSV。'}</p>
+ <textarea id=shieldIn rows=5 style="width:100%" placeholder="貼 ShieldPosture JSON（findings/vulnerabilities/assets）或 CSV（host,ip,cve,title,severity,cvss,kev,due）" aria-label="ShieldPosture 結果"></textarea>
+ <p><input type=file id=shieldFile accept=".json,.csv,.txt" aria-label="選擇 ShieldPosture 檔案">
+ <button onclick="importShield()">預覽對賬並匯入</button>
+ <button onclick="shieldTickets()">⚙ 按排序生成／更新工單</button>
+ <input id=shieldApprover placeholder="修補批准人（批准時必填）" aria-label="修補批准人"></p>
+ ${shieldSort(shield.findings).slice(0,30).map(r=>`<div style="border-top:1px solid #8883;padding:6px 0"><p>${r.status=='gone'?'✅ 複掃消失（待確認關閉）':r.status=='closed'?'✔ 已關閉':'⚠ 未處理'} ${r.kev?'<b style="color:#dc2626">KEV</b> ':''}<b>${esc(r.cve||r.title)}</b> ${esc(r.title||'')} <small>${esc(r.host||r.ip||'未填主機')} · ${esc(r.severity||'-')}${r.cvss?' · CVSS '+esc(r.cvss):''}${r.due?' · SLA 到期 '+esc(r.due):''} · ${r.assetId?'已配資產 '+esc(r.assetId):'⚠ 對唔到資產'}${r.ticketStart?' · 已連工單':' · 未開工單'}${r.approvedBy?' · 修補已批准（'+esc(r.approvedBy)+'）':''}</small></p>
+ <p>${r.status=='open'?`<button onclick="shieldApprove('${esc(r.key)}')">批准修補</button>`:''}${r.status=='gone'?`<button onclick="shieldClose('${esc(r.key)}')">覆檢確認，關閉工單</button>`:''}${r.status=='closed'?`<button onclick="shieldReopen('${esc(r.key)}')">重開</button>`:''}</p></div>`).join('')||'<p>暫無 ShieldPosture finding</p>'}
+ <h4>即時事件（遮蔽合約 v1）</h4>
+ <p><small>連線狀態：<b>${esc(shield.conn.state)}</b> · 最後同步：${shield.conn.lastSync?esc(new Date(shield.conn.lastSync).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'})):'未接通'} · 來源 shieldposture-hk ${esc(shield.version||'')}。事件唔含 IP、主機名、資產名同標題；未有後端前只入本機佇列，唔扮即時。</small></p>
+ <p><input id=shieldEndpoint placeholder="內網中央伺服器／事件接收網址（未填＝離線排隊）" value="${esc(shield.conn.endpoint||'')}" style="width:52%" aria-label="事件接收網址">
+ <button onclick="shieldSaveEndpoint()">儲存接駁設定</button>
+ <button onclick="shieldExportEvents()">⬇ 匯出遮蔽事件 JSON</button>
+ <button onclick="shieldClearEvents()">已送出，清空佇列</button></p>
+ ${shield.events.slice(-8).reverse().map(e=>`<p><small>${esc(e.at)} · ${esc(e.type)} · ${esc(e.severity||'-')}${e.kev?' · KEV':''}${e.cve?' · '+esc(e.cve):''} · 來源版本 ${esc(e.sourceVersion||'-')}</small></p>`).join('')||'<p><small>未有事件</small></p>'}
  </details>`}
+
 function addWatch(){let v=$('watchKw').value.trim();if(v.length<3)return alert('關鍵字至少 3 個字');let w=store('tm_watch',[]);if(!w.includes(v))w.push(v.slice(0,60));save('tm_watch',w);secDecPage()}
 function delWatch(i){let w=store('tm_watch',[]);w.splice(i,1);save('tm_watch',w);secDecPage()}
 async function fetchKevMatch(){let watch=store('tm_watch',[]);if(!watch.length)return alert('先加入關注產品關鍵字');
@@ -3906,6 +4035,7 @@ const HELP_TOPICS=[
  {id:'simple',tab:'settings',title:'大字／簡易模式',kw:'大字 簡易 長者 sen 睇唔清 閱讀',steps:['個人化設定開簡易模式','閱讀個人化調行距/字距/閱讀尺','廣東話朗讀只用香港聲，冇聲會講點下載']},
  {id:'helpdesk',tab:'cases',title:'Helpdesk 案例搜尋',kw:'案例 helpdesk 排查 wifi 打印 電郵 vpn',steps:['Helpdesk 案例頁搜尋症狀關鍵字','跟步驟排查，留意升級準則','解決後轉工單/紀錄留底']}];
 const HELP_CHANGELOG=[
+ ['2026-12-24 ShieldPosture 整合第1階段','守網安檢結果匯入、finding 配資產去重排序開工單、遮蔽事件佇列（待接通虛擬辦公室）'],
  ['2026-12-24 第3批','低頻寬省流量、BYOK 備援鏈/熔斷/每任務成本（設計演練）、資源中心求助'],
  ['2026-12-24 第2批','輕量 IPAM、耗材庫存補貨點、XLA 體驗分數'],
  ['2026-12-24 第1批','KEV+EU 雙源、掃描匯入對賬、假期保安覆蓋包'],
